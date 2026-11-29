@@ -1,0 +1,20 @@
+import { Link } from 'react-router';
+
+export default function HomePage() {
+  return (
+    <section className="page">
+      <h1>Oponia</h1>
+      <p className="intro">A mostly text-based RPG.</p>
+      <section className="panel" aria-labelledby="login-title">
+        <h2 id="login-title">Log in</h2>
+        <p id="login-description">The login form will be added here.</p>
+        <div className="actions">
+          <button type="button" disabled aria-describedby="login-description">
+            Log in
+          </button>
+          <Link className="button" to="/register">Register</Link>
+        </div>
+      </section>
+    </section>
+  );
+}

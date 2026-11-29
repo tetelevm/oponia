@@ -3,8 +3,18 @@ import { Link } from 'react-router';
 export default function HomePage() {
   return (
     <section className="page">
-      <h1>Oponia</h1>
-      <p className="intro">A mostly text-based RPG.</p>
+      <header className="home-branding">
+        <img
+          className="home-logo"
+          src="/logo.webp"
+          alt=""
+          width="512"
+          height="512"
+          fetchPriority="high"
+        />
+        <h1>Oponia</h1>
+        <p className="intro">A mostly text-based RPG.</p>
+      </header>
       <section className="panel" aria-labelledby="login-title">
         <h2 id="login-title">Log in</h2>
         <p id="login-description">The login form will be added here.</p>

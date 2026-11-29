@@ -7,7 +7,10 @@ export default function AppLayout({ character }) {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="top-bar">
         <div className="column top-bar-content">
-          <Link className="brand" to="/">Oponia</Link>
+          <Link className="brand" to="/">
+            <img src="/logo.webp" alt="" width="28" height="28" />
+            <span>Oponia</span>
+          </Link>
           <CharacterSummary character={character} />
         </div>
       </header>

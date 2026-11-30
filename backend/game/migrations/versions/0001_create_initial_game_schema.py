@@ -52,7 +52,7 @@ def upgrade() -> None:
             "type",
             sa.Enum(
                 "weapon",
-                "secondary_weapon",
+                "shield",
                 "helmet",
                 "armor",
                 "gloves",

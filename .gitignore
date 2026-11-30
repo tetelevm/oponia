@@ -37,6 +37,7 @@ Thumbs.db
 *.swo
 
 # Local runtime data
+/temp/
 media/*
 !media/.gitkeep
 !media/uploads/

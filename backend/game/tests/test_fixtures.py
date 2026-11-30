@@ -10,7 +10,7 @@ import yaml
 from database_case import DatabaseTestCase
 from fixtures import FixtureLoader
 from models import (
-    Character, CharacterItem, Enemy, Image, Item, ItemLocation, Location,
+    Character, CharacterItem, Enemy, Image, Item, ItemLocation, ItemType, Location,
     LocationConnection,
 )
 from settings import REPO_ROOT
@@ -48,6 +48,10 @@ class FixtureTests(DatabaseTestCase):
         self.assertEqual(sword.image.label, "Sword")
         self.assertEqual(sword.type.value, "weapon")
         self.assertEqual(sword.price_coins, 50)
+        shield = self.session.scalar(select(Item).where(Item.slug == "shield_0008"))
+        self.assertEqual(shield.type, ItemType.SHIELD)
+        knife = self.session.scalar(select(Item).where(Item.slug == "knife_0009"))
+        self.assertEqual(knife.type, ItemType.SHIELD)
         self.assertEqual({link.location.slug for link in sword.location_links}, {
             "city_0001", "village_0003",
         })

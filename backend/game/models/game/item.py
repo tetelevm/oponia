@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 class ItemType(StrEnum):
     WEAPON = "weapon"
-    SECONDARY_WEAPON = "secondary_weapon"
+    SHIELD = "shield"
     HELMET = "helmet"
     ARMOR = "armor"
     GLOVES = "gloves"

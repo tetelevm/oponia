@@ -29,7 +29,7 @@ class FixtureTests(DatabaseTestCase):
         loader = FixtureLoader(self.session, self.source, self.media)
         counts = loader.load()
         self.assertEqual(counts, {
-            "images": 29, "locations": 5, "enemies": 4, "items": 20,
+            "images": 30, "locations": 5, "enemies": 4, "items": 21,
         })
         city = self.session.scalar(select(Location).where(Location.slug == "city_0001"))
         self.assertEqual(city.image.label, "City")
@@ -52,6 +52,12 @@ class FixtureTests(DatabaseTestCase):
         self.assertEqual(shield.type, ItemType.SHIELD)
         knife = self.session.scalar(select(Item).where(Item.slug == "knife_0009"))
         self.assertEqual(knife.type, ItemType.SHIELD)
+        potion = self.session.scalar(
+            select(Item).where(Item.slug == "health_potion_0021"),
+        )
+        self.assertEqual(potion.type, ItemType.POTION)
+        self.assertEqual(potion.image.label, "Health Potion")
+        self.assertEqual(potion.image_id, potion.icon_id)
         self.assertEqual({link.location.slug for link in sword.location_links}, {
             "city_0001", "village_0003",
         })
@@ -82,7 +88,7 @@ class FixtureTests(DatabaseTestCase):
         self.assertEqual(
             {path: path.stat().st_mtime_ns for path in file_times}, file_times,
         )
-        self.assertEqual(len(list((self.media / "uploads").iterdir())), 29)
+        self.assertEqual(len(list((self.media / "uploads").iterdir())), 30)
 
     def test_load_updates_records_images_and_links(self) -> None:
         source = self.root / "fixtures"
@@ -164,7 +170,7 @@ class FixtureTests(DatabaseTestCase):
         self.assertEqual(self.session.scalar(
             select(func.count()).select_from(Item),
         ), 21)
-        self.assertEqual(len(list((self.media / "uploads").iterdir())), 29)
+        self.assertEqual(len(list((self.media / "uploads").iterdir())), 30)
 
     def test_failed_update_preserves_existing_records_and_image_files(self) -> None:
         source = self.root / "fixtures"
@@ -244,7 +250,7 @@ class FixtureTests(DatabaseTestCase):
         )
         remover = FixtureLoader(self.session, removal_source, self.media)
         self.assertEqual(remover.remove(), {
-            "items": 19, "enemies": 3, "locations": 4, "images": 31,
+            "items": 20, "enemies": 3, "locations": 4, "images": 32,
         })
         self.assertEqual(set(self.session.scalars(select(Image.label))), {
             "Other", "Shared",
@@ -271,7 +277,7 @@ class FixtureTests(DatabaseTestCase):
         files = set((self.media / "uploads").iterdir())
         with self.assertRaises(IntegrityError):
             loader.remove()
-        for model, count in ((Image, 29), (Location, 5), (Enemy, 4), (Item, 20)):
+        for model, count in ((Image, 30), (Location, 5), (Enemy, 4), (Item, 21)):
             self.assertEqual(self.session.scalar(
                 select(func.count()).select_from(model),
             ), count)
@@ -291,5 +297,5 @@ class FixtureTests(DatabaseTestCase):
         self.assertEqual(outside.read_bytes(), b"outside")
         self.assertEqual(self.session.scalar(
             select(func.count()).select_from(Image),
-        ), 29)
-        self.assertEqual(len(list((self.media / "uploads").iterdir())), 29)
+        ), 30)
+        self.assertEqual(len(list((self.media / "uploads").iterdir())), 30)

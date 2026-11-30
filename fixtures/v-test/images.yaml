@@ -93,3 +93,6 @@
 
 - label: Life Ring
   image: images/items/it_ring_lifering.webp
+
+- label: Health Potion
+  image: images/items/it_potion_healthpotion.webp

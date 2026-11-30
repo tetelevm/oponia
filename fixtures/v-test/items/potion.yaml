@@ -1,0 +1,20 @@
+- slug: health_potion_0021
+  name: Health Potion
+  image: it_potion_healthpotion
+  icon: it_potion_healthpotion
+  description: A small bottle of herbal tonic with a sweet, sharp scent.
+  type: potion
+  health: 5
+  damage: 0
+  armor: 0
+  special_effects: {}
+  price_coins: 25
+  price_platinum: null
+  quantity: 1
+  location_links:
+    - location: city_0001
+      order: 0
+      conditions: []
+    - location: village_0003
+      order: 0
+      conditions: []

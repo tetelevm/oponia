@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router';
 import CharacterSummary from './CharacterSummary.jsx';
 import DevNavigation from './DevNavigation.jsx';
+import '../styles/layout.css';
 
 export default function AppLayout({ character, location }) {
   return (

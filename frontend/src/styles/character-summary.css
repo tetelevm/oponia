@@ -1,0 +1,43 @@
+.character-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.character-level {
+  margin-left: 1rem;
+}
+
+.character-nickname {
+  margin-right: 0.5rem;
+  max-width: min(12rem, 100%);
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.character-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.character-stat img {
+  display: block;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .character-summary {
+    column-gap: 6px;
+  }
+}

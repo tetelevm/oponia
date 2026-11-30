@@ -4,6 +4,7 @@ import platinumIcon from '../assets/icons/currencies/platinum.webp';
 import goldIcon from '../assets/icons/currencies/gold.webp';
 import silverIcon from '../assets/icons/currencies/silver.webp';
 import copperIcon from '../assets/icons/currencies/copper.webp';
+import '../styles/character-summary.css';
 
 export default function CharacterSummary({ character }) {
   if (!character) {

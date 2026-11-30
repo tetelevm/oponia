@@ -4,6 +4,7 @@ import questsIcon from '../../assets/icons/navigation/quests.webp';
 import shopIcon from '../../assets/icons/navigation/shop.webp';
 import equipmentIcon from '../../assets/icons/navigation/equipment.webp';
 import battleIcon from '../../assets/icons/navigation/battle.webp';
+import '../../styles/location.css';
 
 export default function GameHomePage({ location }) {
   return (

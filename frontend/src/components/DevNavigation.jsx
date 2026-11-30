@@ -9,6 +9,7 @@ import questsIcon from '../assets/icons/navigation/quests.webp';
 import bankIcon from '../assets/icons/navigation/bank.webp';
 import registrationIcon from '../assets/icons/navigation/registration.webp';
 import aboutIcon from '../assets/icons/navigation/about.webp';
+import '../styles/dev-navigation.css';
 
 const linkGroups = {
   Site: [

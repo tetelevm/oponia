@@ -1,4 +1,4 @@
-import cityImage from '../assets/locations/city.webp';
+import cityImage from '../assets/tests/city.webp';
 
 // Temporary display data until authentication and game API integration.
 export const previewCharacter = {

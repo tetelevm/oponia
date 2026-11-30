@@ -1,0 +1,16 @@
+.page-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.page-navigation-link {
+  gap: 8px;
+  border-radius: 0;
+}
+
+.page-navigation-link img {
+  display: block;
+  flex-shrink: 0;
+}

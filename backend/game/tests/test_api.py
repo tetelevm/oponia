@@ -45,6 +45,17 @@ class GameApiTests(unittest.TestCase):
                 if status == 404:
                     self.assertEqual(response.json()["detail"], "Shop not found")
 
+    def test_shield_category_replaces_secondary_weapon(self) -> None:
+        self.session.scalars.return_value.all.return_value = []
+        response = self.client.get("/shop")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("shield", response.json()["item_types"])
+        self.assertNotIn("secondary_weapon", response.json()["item_types"])
+        response = self.client.get("/shop/shield")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["items"], [])
+        self.assertEqual(self.client.get("/shop/secondary_weapon").status_code, 422)
+
     def test_missing_enemy_and_item(self) -> None:
         app.dependency_overrides[get_current_character] = lambda: self.character
         app.dependency_overrides[get_current_location] = lambda: self.location

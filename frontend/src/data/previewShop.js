@@ -35,26 +35,29 @@ export function getPreviewShopItems(itemType, locationSlug) {
       || left.slug.localeCompare(right.slug));
 }
 
-export function getPreviewSellItems(location) {
-  if (location.sell_multiplier == null) {
-    return [];
-  }
-
+export function getPreviewInventoryItems() {
   return previewInventory.flatMap(entry => {
     const item = items.find(candidate => candidate.slug === entry.slug);
     if (!item) {
       return [];
     }
 
-    return [{
-      ...item,
-      id: entry.id,
-      price_coins: item.price_coins === null
-        ? null
-        : Number((item.price_coins * location.sell_multiplier).toFixed(8)),
-      price_platinum: item.price_platinum === null
-        ? null
-        : Number((item.price_platinum * location.sell_multiplier).toFixed(8)),
-    }];
+    return [{ ...item, ...entry }];
   });
+}
+
+export function getPreviewSellItems(location) {
+  if (location.sell_multiplier == null) {
+    return [];
+  }
+
+  return getPreviewInventoryItems().map(item => ({
+    ...item,
+    price_coins: item.price_coins === null
+      ? null
+      : Number((item.price_coins * location.sell_multiplier).toFixed(8)),
+    price_platinum: item.price_platinum === null
+      ? null
+      : Number((item.price_platinum * location.sell_multiplier).toFixed(8)),
+  }));
 }

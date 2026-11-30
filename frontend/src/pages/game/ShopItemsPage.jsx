@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import ItemRow from '../../components/ItemRow.jsx';
 import PageNavigation from '../../components/PageNavigation.jsx';
 import Currencies from '../../components/Currencies.jsx';
 import locationIcon from '../../assets/icons/navigation/location.webp';
@@ -22,32 +22,21 @@ export default function ShopItemsPage({
         Location
       </PageNavigation>
       {items.length > 0 ? (
-        <ul className="shop-items">
+        <ul className="item-list">
           {items.map(item => (
             <li key={selling ? item.id : item.slug}>
-              <Link
-                className="shop-item"
+              <ItemRow
+                item={item}
                 to={`/shop/${itemType}`}
                 state={selling ? { id: item.id } : { slug: item.slug }}
-                replace={false}
               >
-                <img
-                  className="shop-item-image"
-                  src={item.icon}
-                  alt=""
-                  width="64"
-                  height="64"
-                />
-                <div className="shop-item-details">
-                  <strong>{item.name}</strong>
-                </div>
                 <span className="shop-item-price" aria-label="Price">
                   <Currencies
                     coins={item.price_coins}
                     platinum={item.price_platinum}
                   />
                 </span>
-              </Link>
+              </ItemRow>
             </li>
           ))}
         </ul>

@@ -3,37 +3,3 @@
   padding-bottom: 24px;
   border-bottom: 1px solid var(--color-border);
 }
-
-.shop-list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.shop-link {
-  display: flex;
-  min-height: 58px;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-  background: var(--color-panel);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.shop-link img {
-  display: block;
-  flex-shrink: 0;
-}
-
-.shop-link:hover {
-  border-color: var(--color-wood);
-}
-
-.shop-link:active {
-  background: var(--color-yellow);
-}

@@ -18,7 +18,7 @@ const linkGroups = {
     ['/about', 'About', aboutIcon],
   ],
   Game: [
-    ['/', 'Game overview', '/logo.webp'],
+    ['/', 'Game', '/logo.webp'],
     ['/character', 'Character', characterIcon],
     ['/shop', 'Shop', shopIcon],
     ['/enemies', 'Enemies', enemiesIcon],

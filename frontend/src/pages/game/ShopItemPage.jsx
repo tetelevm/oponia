@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import ItemDescription from '../../components/ItemDescription.jsx';
+import ItemTitle from '../../components/ItemTitle.jsx';
 import Currencies from '../../components/Currencies.jsx';
 import PageNavigation from '../../components/PageNavigation.jsx';
 import QuantitySelector from '../../components/QuantitySelector.jsx';
@@ -55,21 +57,12 @@ export default function ShopItemPage({
 
   return (
     <section className="page">
-      <h1>{item.name}</h1>
+      <ItemTitle item={item} />
       <PageNavigation backTo={`/shop/${itemType}`} to="/" icon={locationIcon}>
         Location
       </PageNavigation>
       <div className="panel">
-        <div className="item-description">
-          <img
-            className="item-detail-image"
-            src={item.image}
-            alt={item.name}
-            width="150"
-            height="150"
-          />
-          <p>{item.description}</p>
-        </div>
+        <ItemDescription item={item} />
         <ItemPurchase
           key={`${itemType}:${selling ? item.id : item.slug}`}
           item={item}

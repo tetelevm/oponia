@@ -1,0 +1,27 @@
+.item-description {
+  display: flow-root;
+  overflow-wrap: anywhere;
+}
+
+.item-detail-image {
+  float: left;
+  width: 150px;
+  height: 150px;
+  margin: 0 16px 12px 0;
+  border: 3px solid var(--color-wood);
+  background: var(--color-wood);
+  object-fit: cover;
+}
+
+.item-description p {
+  margin-bottom: 0;
+  white-space: pre-line;
+}
+
+@media (max-width: 360px) {
+  .item-detail-image {
+    display: block;
+    float: none;
+    margin: 0 auto 16px;
+  }
+}

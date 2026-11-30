@@ -2,11 +2,15 @@ import { Link } from 'react-router';
 import PageNavigation from '../../components/PageNavigation.jsx';
 import Currencies from '../../components/Currencies.jsx';
 import locationIcon from '../../assets/icons/navigation/location.webp';
-import { getPreviewShopItems } from '../../data/previewShop.js';
+import { getPreviewSellItems, getPreviewShopItems } from '../../data/previewShop.js';
 import '../../styles/shop-items.css';
 
-export default function ShopItemsPage({ itemType, title, icon, location }) {
-  const items = getPreviewShopItems(itemType, location.slug);
+export default function ShopItemsPage({
+  itemType, title, icon, location, selling = false,
+}) {
+  const items = selling
+    ? getPreviewSellItems(location)
+    : getPreviewShopItems(itemType, location.slug);
 
   return (
     <section className="page">
@@ -20,8 +24,13 @@ export default function ShopItemsPage({ itemType, title, icon, location }) {
       {items.length > 0 ? (
         <ul className="shop-items">
           {items.map(item => (
-            <li key={item.slug}>
-              <Link className="shop-item" to={`/shop/${itemType}/${item.slug}`}>
+            <li key={selling ? item.id : item.slug}>
+              <Link
+                className="shop-item"
+                to={`/shop/${itemType}`}
+                state={selling ? { id: item.id } : { slug: item.slug }}
+                replace={false}
+              >
                 <img
                   className="shop-item-image"
                   src={item.icon}

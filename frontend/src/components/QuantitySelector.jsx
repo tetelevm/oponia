@@ -2,7 +2,7 @@ import minusIcon from '../assets/icons/controls/minus.webp';
 import plusIcon from '../assets/icons/controls/plus.webp';
 import '../styles/quantity-selector.css';
 
-export default function QuantitySelector({ value, onChange }) {
+export default function QuantitySelector({ value, onChange, max = Infinity }) {
   return (
     <div className="quantity-selector" role="group" aria-label="Quantity">
       <button
@@ -17,7 +17,8 @@ export default function QuantitySelector({ value, onChange }) {
       <button
         type="button"
         aria-label="Increase quantity"
-        onClick={() => onChange(value + 1)}
+        disabled={value >= max}
+        onClick={() => onChange(Math.min(max, value + 1))}
       >
         <img src={plusIcon} alt="" width="24" height="24" />
       </button>

@@ -1,40 +1,53 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
 import Currencies from '../../components/Currencies.jsx';
 import PageNavigation from '../../components/PageNavigation.jsx';
 import QuantitySelector from '../../components/QuantitySelector.jsx';
 import locationIcon from '../../assets/icons/navigation/location.webp';
-import { getPreviewShopItems } from '../../data/previewShop.js';
+import { getPreviewSellItems, getPreviewShopItems } from '../../data/previewShop.js';
 import NotFoundPage from '../site/NotFoundPage.jsx';
 import '../../styles/shop-item.css';
 
-function ItemPurchase({ item }) {
+function ItemPurchase({ item, selling }) {
   const [quantity, setQuantity] = useState(1);
-  const canChooseQuantity = item.type === 'potion' || item.type === 'scroll';
-  const coins = item.price_coins === null ? null : item.price_coins * quantity;
+  const canChooseQuantity = !selling
+    && (item.type === 'potion' || item.type === 'scroll');
+  const coins = item.price_coins === null
+    ? null
+    : Number((item.price_coins * quantity).toFixed(8));
   const platinum = item.price_platinum === null
     ? null
-    : item.price_platinum * quantity;
+    : Number((item.price_platinum * quantity).toFixed(8));
 
   return (
     <div className="item-purchase">
       <div className="item-purchase-price" aria-label="Price">
+        <span>Price:</span>
         <Currencies coins={coins} platinum={platinum} />
       </div>
       <div className="item-purchase-actions">
         {canChooseQuantity && (
-          <QuantitySelector value={quantity} onChange={setQuantity} />
+          <div className="item-quantity-control">
+            <span>Quantity:</span>
+            <QuantitySelector value={quantity} onChange={setQuantity} />
+          </div>
         )}
-        <button className="item-buy-button" type="button">Buy</button>
+        <button className="item-buy-button" type="button">
+          {selling ? 'Sell' : 'Buy'}
+        </button>
       </div>
     </div>
   );
 }
 
-export default function ShopItemPage({ location }) {
-  const { itemType, slug } = useParams();
-  const item = getPreviewShopItems(itemType, location.slug)
-    .find(candidate => candidate.slug === slug);
+export default function ShopItemPage({
+  itemType, id, slug, location, selling = false,
+}) {
+  const items = selling
+    ? getPreviewSellItems(location)
+    : getPreviewShopItems(itemType, location.slug);
+  const item = items.find(candidate => selling
+    ? candidate.id === id
+    : candidate.slug === slug);
 
   if (!item) {
     return <NotFoundPage />;
@@ -57,7 +70,11 @@ export default function ShopItemPage({ location }) {
           />
           <p>{item.description}</p>
         </div>
-        <ItemPurchase key={item.slug} item={item} />
+        <ItemPurchase
+          key={`${itemType}:${selling ? item.id : item.slug}`}
+          item={item}
+          selling={selling}
+        />
       </div>
     </section>
   );

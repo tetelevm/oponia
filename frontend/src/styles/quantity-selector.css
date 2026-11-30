@@ -1,0 +1,34 @@
+.quantity-selector {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.quantity-selector button {
+  min-width: 40px;
+  padding: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.quantity-selector button:hover:not(:disabled) {
+  background: var(--color-cream);
+}
+
+.quantity-selector button:disabled {
+  background: transparent;
+  opacity: 0.4;
+}
+
+.quantity-selector img {
+  display: block;
+}
+
+.quantity-selector output {
+  min-width: 3ch;
+  padding-inline: 4px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

@@ -9,6 +9,7 @@ export const previewCharacter = {
 };
 
 export const previewLocation = {
+  slug: 'city_0001',
   name: 'City',
   image: cityImage,
   availableLocations: [

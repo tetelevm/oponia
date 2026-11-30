@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import PagePlaceholder from '../../components/PagePlaceholder.jsx';
 import PageNavigation from '../../components/PageNavigation.jsx';
 import NotFoundPage from '../site/NotFoundPage.jsx';
+import ShopItemsPage from './ShopItemsPage.jsx';
 import shopIcon from '../../assets/icons/navigation/shop.webp';
 import bankIcon from '../../assets/icons/navigation/bank.webp';
 import sellIcon from '../../assets/icons/navigation/sell.webp';
@@ -64,7 +65,7 @@ export default function ShopPage() {
   );
 }
 
-export function ShopSectionPage() {
+export function ShopSectionPage({ location }) {
   const { itemType } = useParams();
   const isSelling = itemType === 'sell';
   const section = isSelling
@@ -77,13 +78,20 @@ export function ShopSectionPage() {
 
   const [, title, icon] = section;
 
+  if (!isSelling) {
+    return (
+      <ShopItemsPage
+        itemType={itemType}
+        title={title}
+        icon={icon}
+        location={location}
+      />
+    );
+  }
+
   return (
     <PagePlaceholder title={title} icon={icon}>
-      <p>
-        {isSelling
-          ? 'Your items for sale will be displayed here.'
-          : 'Items will be displayed here.'}
-      </p>
+      <p>Your items for sale will be displayed here.</p>
       <Link to="/shop">Back to shop</Link>
     </PagePlaceholder>
   );

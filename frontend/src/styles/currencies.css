@@ -1,0 +1,28 @@
+.currencies {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: 100%;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.currency {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.currency img {
+  display: block;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .currencies {
+    column-gap: 6px;
+  }
+}

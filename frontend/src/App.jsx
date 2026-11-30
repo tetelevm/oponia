@@ -7,6 +7,7 @@ import AboutPage from './pages/site/AboutPage.jsx';
 import GameHomePage from './pages/game/GameHomePage.jsx';
 import CharacterPage from './pages/game/CharacterPage.jsx';
 import ShopPage, { ShopSectionPage } from './pages/game/ShopPage.jsx';
+import ShopItemPage from './pages/game/ShopItemPage.jsx';
 import EnemiesPage from './pages/game/EnemiesPage.jsx';
 import BattlePage from './pages/game/BattlePage.jsx';
 import BattleResultsPage from './pages/game/BattleResultsPage.jsx';
@@ -31,7 +32,14 @@ export default function App({
         <Route index element={<GameHomePage location={location} />} />
         <Route path="character" element={<CharacterPage />} />
         <Route path="shop" element={<ShopPage />} />
-        <Route path="shop/:itemType" element={<ShopSectionPage />} />
+        <Route
+          path="shop/:itemType"
+          element={<ShopSectionPage location={location} />}
+        />
+        <Route
+          path="shop/:itemType/:slug"
+          element={<ShopItemPage location={location} />}
+        />
         <Route path="enemies" element={<EnemiesPage />} />
         <Route path="battle" element={<BattlePage />} />
         <Route path="results" element={<BattleResultsPage />} />

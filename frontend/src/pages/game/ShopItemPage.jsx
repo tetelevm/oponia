@@ -4,6 +4,7 @@ import ItemTitle from '../../components/ItemTitle.jsx';
 import Currencies from '../../components/Currencies.jsx';
 import PageNavigation from '../../components/PageNavigation.jsx';
 import QuantitySelector from '../../components/QuantitySelector.jsx';
+import Stats from '../../components/Stats.jsx';
 import locationIcon from '../../assets/icons/navigation/location.webp';
 import { getPreviewSellItems, getPreviewShopItems } from '../../data/previewShop.js';
 import NotFoundPage from '../site/NotFoundPage.jsx';
@@ -63,6 +64,7 @@ export default function ShopItemPage({
       </PageNavigation>
       <div className="panel">
         <ItemDescription item={item} />
+        {item.type !== 'quest_item' && <Stats stats={item} />}
         <ItemPurchase
           key={`${itemType}:${selling ? item.id : item.slug}`}
           item={item}

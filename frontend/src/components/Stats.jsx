@@ -10,23 +10,38 @@ const statTypes = [
   ['armor', 'Armor', armorIcon],
 ];
 
-export default function Stats({ stats }) {
-  const effects = Object.entries(stats.special_effects ?? {});
+export default function Stats({ stats, level }) {
+  const showZeroValues = level != null;
+  const visibleStats = statTypes.filter(([key]) => showZeroValues
+    || (stats[key] ?? 0) !== 0);
+  const effects = Object.entries(stats.special_effects ?? {})
+    .filter(([, value]) => showZeroValues || value !== 0);
+
+  if (visibleStats.length === 0 && effects.length === 0) {
+    return null;
+  }
 
   return (
     <table className="stats">
       <tbody>
-        {statTypes.map(([key, label, icon]) => (
-          <tr key={key}>
-            <th scope="row">{label}</th>
-            <td>
-              <span className="stats-value">
-                <img src={icon} alt="" width="24" height="24" />
-                <span>{stats[key] ?? 0}</span>
-              </span>
-            </td>
-          </tr>
-        ))}
+        {visibleStats.map(([key, label, icon]) => {
+          const value = stats[key] ?? 0;
+          const displayValue = key === 'damage' && level != null
+            ? `${value} ~ ${value + level}`
+            : value;
+
+          return (
+            <tr key={key}>
+              <th scope="row">{label}</th>
+              <td>
+                <span className="stats-value">
+                  <img src={icon} alt="" width="24" height="24" />
+                  <span>{displayValue}</span>
+                </span>
+              </td>
+            </tr>
+          );
+        })}
         {effects.length > 0 && (
           <tr className="stats-effects">
             <th scope="row">Effects</th>

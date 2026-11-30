@@ -18,6 +18,10 @@
   white-space: pre-line;
 }
 
+.item-description + .stats {
+  margin-top: 12px;
+}
+
 @media (max-width: 360px) {
   .item-detail-image {
     display: block;

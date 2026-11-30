@@ -68,7 +68,7 @@ export default function CharacterPage({ character }) {
             </tr>
           </tbody>
         </table>
-        <Stats stats={character} />
+        <Stats stats={character} level={character.level} />
       </div>
     </section>
   );

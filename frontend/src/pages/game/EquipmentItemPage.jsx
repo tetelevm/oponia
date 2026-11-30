@@ -1,6 +1,7 @@
 import ItemDescription from '../../components/ItemDescription.jsx';
 import ItemTitle from '../../components/ItemTitle.jsx';
 import PageNavigation from '../../components/PageNavigation.jsx';
+import Stats from '../../components/Stats.jsx';
 import equippedIcon from '../../assets/icons/stats/equipped.webp';
 import locationIcon from '../../assets/icons/navigation/location.webp';
 import '../../styles/equipment.css';
@@ -14,6 +15,7 @@ export default function EquipmentItemPage({ item, onToggleEquipped }) {
       </PageNavigation>
       <div className="panel">
         <ItemDescription item={item} />
+        {item.type !== 'quest_item' && <Stats stats={item} />}
         {onToggleEquipped && (
           <div className="equipment-actions">
             <span className="equipment-status">

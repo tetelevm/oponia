@@ -1,0 +1,28 @@
+.equipment-marker {
+  grid-column: 3;
+}
+
+.equipment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.equipment-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.equipment-status img {
+  display: block;
+}
+
+.equipment-actions button {
+  min-width: 120px;
+  margin-left: auto;
+  border-radius: 0;
+}

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Route, Routes } from 'react-router';
 import AppLayout from './components/AppLayout.jsx';
 import HomePage from './pages/site/HomePage.jsx';
@@ -11,14 +12,23 @@ import EnemiesPage from './pages/game/EnemiesPage.jsx';
 import BattlePage from './pages/game/BattlePage.jsx';
 import BattleResultsPage from './pages/game/BattleResultsPage.jsx';
 import BankPage from './pages/game/BankPage.jsx';
-import EquipmentPage from './pages/game/EquipmentPage.jsx';
+import EquipmentPage, { EquipmentSectionPage } from './pages/game/EquipmentPage.jsx';
 import QuestsPage from './pages/game/QuestsPage.jsx';
 import { previewCharacter, previewLocation } from './data/previewGame.js';
+import { getPreviewInventoryItems } from './data/previewShop.js';
 
 export default function App({
   character = previewCharacter,
   location = previewLocation,
 }) {
+  const [inventory, setInventory] = useState(getPreviewInventoryItems);
+
+  function toggleEquipped(id) {
+    setInventory(items => items.map(item => item.id === id
+      ? { ...item, equipped: !item.equipped }
+      : item));
+  }
+
   return (
     <Routes>
       <Route element={<AppLayout />}>
@@ -40,6 +50,15 @@ export default function App({
         <Route path="results" element={<BattleResultsPage />} />
         <Route path="bank" element={<BankPage />} />
         <Route path="equipment" element={<EquipmentPage />} />
+        <Route
+          path="equipment/:itemType"
+          element={(
+            <EquipmentSectionPage
+              inventory={inventory}
+              onToggleEquipped={toggleEquipped}
+            />
+          )}
+        />
         <Route path="quests" element={<QuestsPage />} />
       </Route>
     </Routes>

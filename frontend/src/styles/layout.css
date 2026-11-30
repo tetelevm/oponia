@@ -6,6 +6,9 @@
 }
 
 .top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   color: var(--color-cream);
   background: var(--color-wood);
   border-bottom: 3px solid #6b4329;
@@ -58,7 +61,7 @@
   position: absolute;
   top: 8px;
   left: 20px;
-  z-index: 1;
+  z-index: 4;
   padding: 8px 16px;
   color: var(--color-text);
   background: var(--color-yellow);

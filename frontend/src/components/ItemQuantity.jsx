@@ -1,4 +1,4 @@
-import countIcon from '../assets/icons/stats/count.webp';
+import countIcon from '../assets/icons/controls/count.webp';
 import '../styles/item-quantity.css';
 
 export default function ItemQuantity({ value }) {

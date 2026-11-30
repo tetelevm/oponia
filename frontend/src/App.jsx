@@ -39,7 +39,7 @@ export default function App({
       </Route>
       <Route element={<AppLayout character={character} location={location} />}>
         <Route index element={<GameHomePage location={location} />} />
-        <Route path="character" element={<CharacterPage />} />
+        <Route path="character" element={<CharacterPage character={character} />} />
         <Route path="shop" element={<ShopPage />} />
         <Route
           path="shop/:itemType"

@@ -1,0 +1,45 @@
+.character-profile {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.character-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.character-portrait {
+  display: block;
+  justify-self: start;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+}
+
+.character-profile-name {
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+}
+
+.character-profile-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.character-profile-stat img {
+  display: block;
+  flex-shrink: 0;
+}
+
+.character-rank {
+  font-size: 1.125rem;
+}
+
+.character-progress {
+  margin-bottom: 12px;
+}

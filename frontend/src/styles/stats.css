@@ -1,0 +1,39 @@
+.stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats th,
+.stats td {
+  padding: 4px 0;
+  vertical-align: middle;
+}
+
+.stats th {
+  width: 7rem;
+  padding-right: 12px;
+  font-weight: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.stats-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stats img {
+  display: block;
+  flex-shrink: 0;
+}
+
+.stats-effects th,
+.stats-effects td {
+  padding-top: 16px;
+}
+
+.stats-effect-name {
+  text-transform: capitalize;
+}

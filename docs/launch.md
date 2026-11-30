@@ -38,7 +38,8 @@ repository root.
 
 5. Open http://localhost:8080/api/docs to inspect the API.
    The [game admin](admin.md) is at http://localhost:8080/api/admin/ when configured.
-   The web client at http://localhost:8080 is currently blank.
+   The web client at http://localhost:8080 has site and game page placeholders.
+   Login and registration are not connected; game placeholders are public.
    RabbitMQ UI: http://localhost:15672, using credentials from `.env`.
 
 Rebuild after source changes. Useful commands:
@@ -53,6 +54,23 @@ Ports bind to `127.0.0.1`; override host ports in `.env`. This Compose setup use
 HTTP for local development. `docker compose down` preserves named volumes;
 `docker compose down --volumes` deletes database, broker and uploaded image data.
 See [media.md](media.md) for image storage and backups.
+
+## Frontend development
+
+Requires Node.js 24 and npm. From the repository root:
+
+```bash
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open http://localhost:5173/ for the game or `/home` for the landing page.
+Vite updates the browser after source changes.
+Page shortcuts appear in a separate development panel, omitted from `npm run build`.
+The game uses preview character data and a fixture location without the backend.
+Temporary preview images live in `frontend/src/assets/tests/` until API integration.
+Keep the terminal running; press `Ctrl+C` to stop the development server.
 
 ## Terminal client
 

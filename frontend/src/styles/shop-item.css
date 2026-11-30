@@ -18,6 +18,13 @@
   white-space: pre-line;
 }
 
+.item-purchase-price,
+.item-quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .item-purchase {
   display: flex;
   align-items: center;
@@ -27,8 +34,8 @@
   margin-top: 12px;
 }
 
-.item-purchase-price {
-  display: flex;
+.item-quantity-control {
+  flex-wrap: wrap;
 }
 
 .item-purchase-actions {

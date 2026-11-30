@@ -9,7 +9,7 @@ export default function Currencies({ coins = 0, platinum = 0, bold = false }) {
     ['Platinum', platinumIcon, platinum],
     ['Gold', goldIcon, Math.floor(coins / 10000)],
     ['Silver', silverIcon, Math.floor(coins / 100) % 100],
-    ['Copper', copperIcon, coins % 100],
+    ['Copper', copperIcon, Number((coins % 100).toFixed(8))],
   ].filter(([, , value]) => value > 0);
 
   return (

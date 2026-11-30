@@ -1,0 +1,15 @@
+.item-quantity {
+  display: inline-flex;
+  margin-right: 0.5rem;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.item-quantity img {
+  display: block;
+  flex-shrink: 0;
+}

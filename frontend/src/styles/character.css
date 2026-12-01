@@ -1,7 +1,7 @@
 .character-profile {
   display: grid;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 2rem;
 }
 
 .character-identity {
@@ -38,8 +38,4 @@
 
 .character-rank {
   font-size: 1.125rem;
-}
-
-.character-progress {
-  margin-bottom: 12px;
 }

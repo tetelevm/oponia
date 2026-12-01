@@ -30,6 +30,7 @@ class CurrentCharacterSchema(BaseResponseSchema):
     stats: StatsSchema
     experience: int
     fame: int
+    rank: str
     image: ImageRepresentationSchema | None
 
 

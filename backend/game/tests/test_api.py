@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
@@ -35,6 +35,23 @@ class GameApiTests(unittest.TestCase):
         response = self.client.get("/location")
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json()["detail"], "Character not found")
+
+    def test_character_rank_uses_server_fame_thresholds(self) -> None:
+        ranks = {"Newcomer": 0, "Novice": 10, "Unbound": 100}
+        with patch.dict("services.characters.RANK_FAME", ranks, clear=True):
+            for fame, name in (
+                (0, "Newcomer"),
+                (9, "Newcomer"),
+                (10, "Novice"),
+                (99, "Novice"),
+                (100, "Unbound"),
+                (123, "Unbound"),
+            ):
+                with self.subTest(fame=fame):
+                    self.character.fame = fame
+                    response = self.client.get("/character")
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json()["rank"], name)
 
     def test_shop_exists_for_zero_multiplier_but_not_null(self) -> None:
         for multiplier, status in ((0.5, 200), (0, 200), (None, 404)):

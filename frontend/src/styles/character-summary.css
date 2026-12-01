@@ -9,18 +9,43 @@
   line-height: 1.2;
 }
 
+.character-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  text-decoration: none;
+}
+
 .character-level {
-  margin-left: 1rem;
+  flex-shrink: 0;
+  margin-right: 1.5rem;
 }
 
 .character-nickname {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 1rem;
   margin-right: 0.5rem;
+  min-width: 0;
   max-width: min(12rem, 100%);
   overflow: hidden;
   font-weight: 600;
-  text-overflow: ellipsis;
   white-space: nowrap;
   text-decoration: none;
+}
+
+.character-nickname span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.character-nickname img {
+  display: block;
+  flex-shrink: 0;
 }
 
 .character-stat {
@@ -37,7 +62,8 @@
 }
 
 @media (max-width: 480px) {
-  .character-summary {
+  .character-summary,
+  .character-link {
     column-gap: 6px;
   }
 }

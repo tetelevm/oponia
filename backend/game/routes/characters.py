@@ -11,6 +11,7 @@ from schemas.components import (
     StatsSchema,
 )
 from schemas.responses import CurrentCharacterSchema
+from services.characters import get_character_rank
 
 from .images import get_image_representation
 
@@ -37,5 +38,6 @@ def read_current_character(
         stats=StatsSchema.model_validate(character),
         experience=character.experience,
         fame=character.fame,
+        rank=get_character_rank(character.fame),
         image=get_image_representation(character.image, image_format),
     )

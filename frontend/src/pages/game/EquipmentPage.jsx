@@ -1,11 +1,10 @@
 import { useLocation, useParams } from 'react-router';
 import ItemCategories from '../../components/ItemCategories.jsx';
 import ItemRow from '../../components/ItemRow.jsx';
-import PageNavigation from '../../components/PageNavigation.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
 import EquipmentItemPage from './EquipmentItemPage.jsx';
 import NotFoundPage from '../site/NotFoundPage.jsx';
 import equipmentIcon from '../../assets/icons/navigation/equipment.webp';
-import locationIcon from '../../assets/icons/navigation/location.webp';
 import equippedIcon from '../../assets/icons/stats/equipped.webp';
 import { equipmentTypes } from '../../data/itemTypes.js';
 import '../../styles/equipment.css';
@@ -13,11 +12,7 @@ import '../../styles/equipment.css';
 export default function EquipmentPage() {
   return (
     <section className="page">
-      <h1 className="page-title">
-        <img src={equipmentIcon} alt="" width="32" height="32" />
-        <span>Equipment</span>
-      </h1>
-      <PageNavigation to="/" icon={locationIcon}>Location</PageNavigation>
+      <PageHeader title="Equipment" icon={equipmentIcon} />
       <nav aria-label="Equipment categories">
         <ItemCategories types={equipmentTypes} basePath="/equipment" />
       </nav>
@@ -52,13 +47,7 @@ export function EquipmentSectionPage({ inventory, onToggleEquipped }) {
 
   return (
     <section className="page">
-      <h1 className="page-title">
-        <img src={icon} alt="" width="32" height="32" />
-        <span>{title}</span>
-      </h1>
-      <PageNavigation backTo="/equipment" to="/" icon={locationIcon}>
-        Location
-      </PageNavigation>
+      <PageHeader title={title} icon={icon} backTo="/equipment" />
       {items.length > 0 ? (
         <ul className="item-list">
           {items.map(item => (

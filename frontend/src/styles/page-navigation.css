@@ -1,13 +1,29 @@
 .page-navigation {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  gap: 12px;
 }
 
 .page-navigation-link {
-  gap: 8px;
+  min-height: 3rem;
+  gap: 6px;
+  padding: 8px 12px;
   border-radius: 0;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .page-navigation-link {
+    min-width: 40px;
+    padding: 8px;
+  }
+
+  .page-navigation-label {
+    display: none;
+  }
 }
 
 .page-navigation-link img {

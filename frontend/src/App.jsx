@@ -10,7 +10,7 @@ import CharacterPage from './pages/game/CharacterPage.jsx';
 import ShopPage, { ShopSectionPage } from './pages/game/ShopPage.jsx';
 import EnemiesPage from './pages/game/EnemiesPage.jsx';
 import BattlePage from './pages/game/BattlePage.jsx';
-import BattleResultsPage from './pages/game/BattleResultsPage.jsx';
+import ResultsPage from './pages/game/ResultsPage.jsx';
 import BankPage from './pages/game/BankPage.jsx';
 import EquipmentPage, { EquipmentSectionPage } from './pages/game/EquipmentPage.jsx';
 import QuestsPage from './pages/game/QuestsPage.jsx';
@@ -47,7 +47,7 @@ export default function App({
         />
         <Route path="enemies" element={<EnemiesPage />} />
         <Route path="battle" element={<BattlePage />} />
-        <Route path="results" element={<BattleResultsPage />} />
+        <Route path="results" element={<ResultsPage />} />
         <Route path="bank" element={<BankPage />} />
         <Route path="equipment" element={<EquipmentPage />} />
         <Route

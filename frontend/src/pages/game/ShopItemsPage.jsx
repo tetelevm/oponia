@@ -1,7 +1,6 @@
 import ItemRow from '../../components/ItemRow.jsx';
-import PageNavigation from '../../components/PageNavigation.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
 import Currencies from '../../components/Currencies.jsx';
-import locationIcon from '../../assets/icons/navigation/location.webp';
 import { getPreviewSellItems, getPreviewShopItems } from '../../data/previewShop.js';
 import '../../styles/shop-items.css';
 
@@ -14,13 +13,7 @@ export default function ShopItemsPage({
 
   return (
     <section className="page">
-      <h1 className="page-title">
-        <img src={icon} alt="" width="32" height="32" />
-        <span>{title}</span>
-      </h1>
-      <PageNavigation backTo="/shop" to="/" icon={locationIcon}>
-        Location
-      </PageNavigation>
+      <PageHeader title={title} icon={icon} backTo="/shop" />
       {items.length > 0 ? (
         <ul className="item-list">
           {items.map(item => (

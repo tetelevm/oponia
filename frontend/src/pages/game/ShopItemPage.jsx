@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import ItemDescription from '../../components/ItemDescription.jsx';
-import ItemTitle from '../../components/ItemTitle.jsx';
+import ItemHeader from '../../components/ItemHeader.jsx';
 import Currencies from '../../components/Currencies.jsx';
-import PageNavigation from '../../components/PageNavigation.jsx';
 import QuantitySelector from '../../components/QuantitySelector.jsx';
 import Stats from '../../components/Stats.jsx';
-import locationIcon from '../../assets/icons/navigation/location.webp';
 import { getPreviewSellItems, getPreviewShopItems } from '../../data/previewShop.js';
 import NotFoundPage from '../site/NotFoundPage.jsx';
 import '../../styles/shop-item.css';
@@ -58,10 +56,7 @@ export default function ShopItemPage({
 
   return (
     <section className="page">
-      <ItemTitle item={item} />
-      <PageNavigation backTo={`/shop/${itemType}`} to="/" icon={locationIcon}>
-        Location
-      </PageNavigation>
+      <ItemHeader item={item} backTo={`/shop/${itemType}`} />
       <div className="panel">
         <ItemDescription item={item} />
         {item.type !== 'quest_item' && <Stats stats={item} />}

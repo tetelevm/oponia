@@ -3,7 +3,7 @@ import questsIcon from '../../assets/icons/navigation/quests.webp';
 
 export default function QuestsPage() {
   return (
-    <PagePlaceholder title="Quests" icon={questsIcon}>
+    <PagePlaceholder game title="Quests" icon={questsIcon}>
       <p>Your quests will be displayed here.</p>
     </PagePlaceholder>
   );

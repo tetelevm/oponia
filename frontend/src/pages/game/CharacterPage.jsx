@@ -1,8 +1,10 @@
 import Stats from '../../components/Stats.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
 import { LEVEL_EXPERIENCE } from '../../constants/game.js';
 import { getRankIcon } from '../../data/rankIcons.js';
 import { getCharacterLevel } from '../../utils/character.js';
 import characterIcon from '../../assets/icons/navigation/character.webp';
+import equipmentIcon from '../../assets/icons/navigation/equipment.webp';
 import levelIcon from '../../assets/icons/stats/level.webp';
 import experienceIcon from '../../assets/icons/stats/experience.webp';
 import '../../styles/character.css';
@@ -24,10 +26,11 @@ export default function CharacterPage({ character }) {
 
   return (
     <section className="page">
-      <h1 className="page-title">
-        <img src={characterIcon} alt="" width="32" height="32" />
-        <span>Character</span>
-      </h1>
+      <PageHeader
+        title="Character"
+        icon={characterIcon}
+        links={[{ to: '/equipment', label: 'Equipment', icon: equipmentIcon }]}
+      />
       <div className="panel">
         <div className="character-profile">
           <strong className="character-profile-name">

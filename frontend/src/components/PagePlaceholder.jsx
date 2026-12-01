@@ -1,10 +1,9 @@
-export default function PagePlaceholder({ title, icon, children }) {
+import PageHeader from './PageHeader.jsx';
+
+export default function PagePlaceholder({ title, icon, children, game = false }) {
   return (
     <section className="page">
-      <h1 className="page-title">
-        {icon && <img src={icon} alt="" width="32" height="32" />}
-        <span>{title}</span>
-      </h1>
+      <PageHeader title={title} icon={icon} showLocation={game} />
       <div className="panel">{children}</div>
     </section>
   );

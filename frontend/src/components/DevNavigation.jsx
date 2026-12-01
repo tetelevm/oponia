@@ -4,6 +4,7 @@ import characterIcon from '../assets/icons/navigation/character.webp';
 import shopIcon from '../assets/icons/navigation/shop.webp';
 import enemiesIcon from '../assets/icons/navigation/enemies.webp';
 import battleIcon from '../assets/icons/navigation/battle.webp';
+import resultsIcon from '../assets/icons/navigation/results.webp';
 import equipmentIcon from '../assets/icons/navigation/equipment.webp';
 import questsIcon from '../assets/icons/navigation/quests.webp';
 import bankIcon from '../assets/icons/navigation/bank.webp';
@@ -23,7 +24,7 @@ const linkGroups = {
     ['/shop', 'Shop', shopIcon],
     ['/enemies', 'Enemies', enemiesIcon],
     ['/battle', 'Battle', battleIcon],
-    ['/results', 'Battle results', battleIcon],
+    ['/results', 'Results', resultsIcon],
     ['/bank', 'Bank', bankIcon],
     ['/equipment', 'Equipment', equipmentIcon],
     ['/quests', 'Quests', questsIcon],

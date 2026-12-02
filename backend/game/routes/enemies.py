@@ -4,18 +4,21 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_session
-from dependencies import get_current_character, get_current_location
-from models import Character, Location
+from dependencies import get_current_location
+from models import Location
 from schemas.components import (
-    CharacterSummarySchema,
     EnemySummarySchema,
     ImageFormat,
-    LocationSchema,
     StatsSchema,
 )
-from schemas.responses import EnemiesResponseSchema, EnemyResponseSchema
+from schemas.responses import (
+    BaseResponseSchema,
+    EnemiesResponseSchema,
+    EnemyResponseSchema,
+)
 from services import enemies
 
+from .context import get_page_context
 from .images import get_image_representation
 
 router = APIRouter(tags=["enemies"])
@@ -28,18 +31,13 @@ router = APIRouter(tags=["enemies"])
 )
 def read_enemies(
     session: Annotated[Session, Depends(get_session)],
-    character: Annotated[Character, Depends(get_current_character)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> EnemiesResponseSchema:
     available_enemies = enemies.get_available_enemies(session, location.id)
     return EnemiesResponseSchema(
-        character=CharacterSummarySchema.model_validate(character),
-        location=LocationSchema(
-            slug=location.slug,
-            name=location.name,
-            image=get_image_representation(location.image, image_format),
-        ),
+        **context.model_dump(),
         enemies=[
             EnemySummarySchema(
                 name=enemy.name,
@@ -59,7 +57,7 @@ def read_enemies(
 def read_enemy(
     slug: str,
     session: Annotated[Session, Depends(get_session)],
-    character: Annotated[Character, Depends(get_current_character)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> EnemyResponseSchema:
@@ -68,12 +66,7 @@ def read_enemy(
         raise HTTPException(status_code=404, detail="Enemy not found")
 
     return EnemyResponseSchema(
-        character=CharacterSummarySchema.model_validate(character),
-        location=LocationSchema(
-            slug=location.slug,
-            name=location.name,
-            image=get_image_representation(location.image, image_format),
-        ),
+        **context.model_dump(),
         name=enemy.name,
         slug=enemy.slug,
         icon=get_image_representation(enemy.icon, image_format),

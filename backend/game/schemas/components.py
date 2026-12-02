@@ -11,6 +11,7 @@ class CharacterSummarySchema(BaseModel):
     nickname: str
     coins: int
     platinum: int
+    rank: str
 
 
 class StatsSchema(BaseModel):
@@ -37,8 +38,8 @@ class LocationSummarySchema(BaseModel):
     name: str
 
 
-class LocationSchema(LocationSummarySchema):
-    image: ImageRepresentationSchema | None
+class LocationSchema(BaseModel):
+    name: str
 
 
 class EnemySummarySchema(BaseModel):

@@ -4,22 +4,22 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_session
-from dependencies import get_current_character, get_current_location
-from models import Character, ItemType, Location
+from dependencies import get_current_location
+from models import ItemType, Location
 from schemas.components import (
-    CharacterSummarySchema,
     ImageFormat,
     ItemSummarySchema,
-    LocationSchema,
     StatsSchema,
 )
 from schemas.responses import (
+    BaseResponseSchema,
     ItemResponseSchema,
     ShopItemsResponseSchema,
     ShopResponseSchema,
 )
 from services import shop
 
+from .context import get_page_context
 from .images import get_image_representation
 
 router = APIRouter(tags=["shop"])
@@ -31,21 +31,15 @@ router = APIRouter(tags=["shop"])
     responses={404: {"description": "Character or shop not found"}},
 )
 def read_shop(
-    character: Annotated[Character, Depends(get_current_character)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> ShopResponseSchema:
     item_types = shop.get_shop_item_types(location)
     if item_types is None:
         raise HTTPException(status_code=404, detail="Shop not found")
 
     return ShopResponseSchema(
-        character=CharacterSummarySchema.model_validate(character),
-        location=LocationSchema(
-            slug=location.slug,
-            name=location.name,
-            image=get_image_representation(location.image, image_format),
-        ),
+        **context.model_dump(),
         item_types=item_types,
     )
 
@@ -58,7 +52,7 @@ def read_shop(
 def read_shop_items(
     item_type: ItemType,
     session: Annotated[Session, Depends(get_session)],
-    character: Annotated[Character, Depends(get_current_character)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> ShopItemsResponseSchema:
@@ -67,12 +61,7 @@ def read_shop_items(
 
     items = shop.get_shop_items(session, location.id, item_type)
     return ShopItemsResponseSchema(
-        character=CharacterSummarySchema.model_validate(character),
-        location=LocationSchema(
-            slug=location.slug,
-            name=location.name,
-            image=get_image_representation(location.image, image_format),
-        ),
+        **context.model_dump(),
         items=[
             ItemSummarySchema(
                 name=item.name,
@@ -96,7 +85,7 @@ def read_shop_item(
     item_type: ItemType,
     slug: str,
     session: Annotated[Session, Depends(get_session)],
-    character: Annotated[Character, Depends(get_current_character)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> ItemResponseSchema:
@@ -108,12 +97,7 @@ def read_shop_item(
         raise HTTPException(status_code=404, detail="Item not found")
 
     return ItemResponseSchema(
-        character=CharacterSummarySchema.model_validate(character),
-        location=LocationSchema(
-            slug=location.slug,
-            name=location.name,
-            image=get_image_representation(location.image, image_format),
-        ),
+        **context.model_dump(),
         name=item.name,
         slug=item.slug,
         icon=get_image_representation(item.icon, image_format),

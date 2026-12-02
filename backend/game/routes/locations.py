@@ -4,17 +4,13 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from database import get_session
-from dependencies import get_current_character, get_current_location
-from models import Character, Location
-from schemas.components import (
-    CharacterSummarySchema,
-    ImageFormat,
-    LocationSchema,
-    LocationSummarySchema,
-)
-from schemas.responses import CurrentLocationSchema
+from dependencies import get_current_location
+from models import Location
+from schemas.components import ImageFormat, LocationSummarySchema
+from schemas.responses import BaseResponseSchema, CurrentLocationSchema
 from services import locations
 
+from .context import get_page_context
 from .images import get_image_representation
 
 router = APIRouter(tags=["locations"])
@@ -27,18 +23,14 @@ router = APIRouter(tags=["locations"])
 )
 def read_current_location(
     session: Annotated[Session, Depends(get_session)],
-    character: Annotated[Character, Depends(get_current_character)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> CurrentLocationSchema:
     available_locations = locations.get_available_locations(session, location.id)
     return CurrentLocationSchema(
-        character=CharacterSummarySchema.model_validate(character),
-        location=LocationSchema(
-            slug=location.slug,
-            name=location.name,
-            image=get_image_representation(location.image, image_format),
-        ),
+        **context.model_dump(),
+        image=get_image_representation(location.image, image_format),
         description=location.description,
         sell_multiplier=location.sell_multiplier,
         available_locations=[

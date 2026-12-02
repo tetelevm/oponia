@@ -16,11 +16,12 @@ from .components import (
 
 
 class BaseResponseSchema(BaseModel):
-    character: CharacterSummarySchema
+    character_summary: CharacterSummarySchema
     location: LocationSchema
 
 
 class CurrentLocationSchema(BaseResponseSchema):
+    image: ImageRepresentationSchema | None
     description: str | None
     sell_multiplier: float | None
     available_locations: list[LocationSummarySchema]
@@ -29,8 +30,6 @@ class CurrentLocationSchema(BaseResponseSchema):
 class CurrentCharacterSchema(BaseResponseSchema):
     stats: StatsSchema
     experience: int
-    fame: int
-    rank: str
     image: ImageRepresentationSchema | None
 
 

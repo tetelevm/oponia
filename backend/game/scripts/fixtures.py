@@ -29,9 +29,11 @@ def _read_yaml(path: Path) -> list[dict]:
     return rows
 
 
-def _read_ascii(path: Path, stem: str) -> str:
+def _read_ascii(path: Path, stem: str) -> str | None:
     data = json.loads(path.read_text(encoding="utf-8"))
     rows = data[stem]
+    if rows == []:
+        return None
     width, height = ASCII_SIZES[path.parent.name]
     if (
         not isinstance(rows, list)

@@ -30,6 +30,15 @@
 - Keep tests minimal and focused on meaningful behavior and failure cases.
 - Avoid redundant tests and tests that merely repeat the implementation.
 
+## Image imports
+
+- When asked to move images, take them from `temp/`, convert them to WebP, and
+  save them in the appropriate project directory.
+- Choose compression quality to reduce file size while preserving visual quality;
+  start at quality 85. Preserve dimensions and transparency.
+- Update affected file references. Verify the converted files, then delete the
+  corresponding originals from `temp/`.
+
 ## Database migrations
 
 - Create migrations only when the user explicitly requests them. Adding or

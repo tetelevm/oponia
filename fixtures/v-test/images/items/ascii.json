@@ -1,128 +1,23 @@
 {
-  "it_amulet_cross": [
-    "(______)",
-    "   ||   ",
-    " --++-- ",
-    "   ||   "
-  ],
-  "it_amulet_healthamul": [
-    "(______)",
-    "  _()_  ",
-    " ( \\/ ) ",
-    "  \\__/  "
-  ],
-  "it_amulet_shamanamul": [
-    "(______)",
-    " / || \\ ",
-    "< (@@) >",
-    " \\____/ "
-  ],
-  "it_armor_chainmail": [
-    " /#\\/#\\ ",
-    "/######\\",
-    "\\/####\\/",
-    " |####| "
-  ],
-  "it_armor_jacket": [
-    " /-\\/-\\ ",
-    "/ |::| \\",
-    "\\/[==]\\/",
-    " /_||_\\ "
-  ],
-  "it_armor_platearmor": [
-    "(O)__(O)",
-    " \\|  |/ ",
-    "  \\__/  ",
-    " /_/\\_\\ "
-  ],
-  "it_boots_bastshoes": [
-    " __  __ ",
-    "/##\\/##\\",
-    "|##||##|",
-    "\\__/\\__/"
-  ],
-  "it_boots_boots": [
-    " |=||=| ",
-    " |_||_| ",
-    "_| || |_",
-    "\\__||__/"
-  ],
-  "it_gloves_bracers": [
-    " /==/==/",
-    " /-//-/ ",
-    "/_//_/  ",
-    "\\_||_/  "
-  ],
-  "it_helmet_cap": [
-    "   .-.  ",
-    "  /  \\\\ ",
-    " /   (_)",
-    "(_____) "
-  ],
-  "it_pants_pants": [
-    " [=##=] ",
-    "/ _||_ \\",
-    "|_ /\\ _|",
-    "|__||__|"
-  ],
-  "it_potion_healthpotion": [
-    "  [==]  ",
-    "   ||   ",
-    "  /~~\\  ",
-    " /____\\ "
-  ],
-  "it_ring_damagering": [
-    "   /\\   ",
-    " /<##>\\ ",
-    "|  \\/  |",
-    " \\____/ "
-  ],
-  "it_ring_healthring": [
-    "  [][]  ",
-    " / __ \\ ",
-    "| |__| |",
-    " \\____/ "
-  ],
-  "it_ring_lifering": [
-    "  <(@)> ",
-    " / __ \\ ",
-    "| |__| |",
-    " \\____/ "
-  ],
-  "it_secweap_secknife": [
-    "     /\\ ",
-    "    /_/ ",
-    "  =/=/= ",
-    "   0    "
-  ],
-  "it_secweap_shield": [
-    "  .---. ",
-    " /  _  \\",
-    "(  (0) |",
-    " \\_____/"
-  ],
-  "it_weap_club": [
-    "    [#] ",
-    "   [#]  ",
-    "  [#]   ",
-    " //     "
-  ],
-  "it_weap_knife": [
-    "    / \\ ",
-    "   /  / ",
-    " =/==/= ",
-    " /_/    "
-  ],
-  "it_weap_steelsword": [
-    "     /\\ ",
-    "    / / ",
-    "  _/_/_ ",
-    "  //    "
-  ],
-  "it_weap_sword": [
-    "     /\\ ",
-    "    /// ",
-    "  _///_ ",
-    "  //    "
-  ]
+  "it_amulet_cross": [],
+  "it_amulet_healthamul": [],
+  "it_amulet_shamanamul": [],
+  "it_armor_chainmail": [],
+  "it_armor_jacket": [],
+  "it_armor_platearmor": [],
+  "it_boots_bastshoes": [],
+  "it_boots_boots": [],
+  "it_gloves_bracers": [],
+  "it_helmet_cap": [],
+  "it_pants_pants": [],
+  "it_potion_healthpotion": [],
+  "it_ring_damagering": [],
+  "it_ring_healthring": [],
+  "it_ring_lifering": [],
+  "it_secweap_secknife": [],
+  "it_secweap_shield": [],
+  "it_weap_club": [],
+  "it_weap_knife": [],
+  "it_weap_steelsword": [],
+  "it_weap_sword": []
 }

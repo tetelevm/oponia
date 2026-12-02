@@ -24,7 +24,7 @@ services:
       RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in .env}
       RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in .env}
     volumes:
-      - image_uploads:/var/lib/oponia/media/uploads
+      - ./media:/var/lib/oponia/media
       - ./fixtures:/fixtures:ro
     depends_on:
       postgres:
@@ -70,7 +70,6 @@ services:
       dockerfile: deploy/frontend.Dockerfile
     volumes:
       - ./media:/var/lib/oponia/media:ro
-      - image_uploads:/var/lib/oponia/media/uploads:ro
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:80"
     depends_on:
@@ -135,7 +134,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  image_uploads:
   postgres_data:
   redis_data:
   rabbitmq_data:

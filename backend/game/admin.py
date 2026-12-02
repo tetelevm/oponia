@@ -1,3 +1,5 @@
+from io import BytesIO
+from pathlib import Path
 from secrets import compare_digest
 
 from fastapi import FastAPI
@@ -5,9 +7,11 @@ from sqladmin import Admin, ModelView
 from sqladmin.authentication import AuthenticationBackend
 from sqladmin.filters import AllUniqueStringValuesFilter
 from sqlalchemy import Engine
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import FormData, UploadFile
 from starlette.requests import Request
-from wtforms import DecimalField
-from wtforms.validators import NumberRange, Optional
+from wtforms import DecimalField, FileField, Form, StringField, TextAreaField
+from wtforms.validators import DataRequired, Length, NumberRange, Optional
 
 from models import (
     Character,
@@ -22,6 +26,7 @@ from models import (
     LocationConnection,
     QuestItem,
 )
+from services.images import MAX_FILE_BYTES, convert_image_to_webp, save_image_file
 from settings import Settings
 
 
@@ -56,11 +61,95 @@ class AdminAuth(AuthenticationBackend):
         return request.session.get("user_id") == self.username
 
 
+class GameAdmin(Admin):
+    @staticmethod
+    async def _handle_form_data(
+        request: Request, obj: object | None = None,
+    ) -> FormData:
+        # ImageAdmin handles uploads; image URLs are ordinary text fields.
+        form = await request.form()
+        values = []
+        try:
+            for key, value in form.multi_items():
+                if isinstance(value, UploadFile):
+                    value = UploadFile(
+                        BytesIO(await value.read(MAX_FILE_BYTES + 1)),
+                        filename=value.filename,
+                    )
+                values.append((key, value))
+        finally:
+            await form.close()
+        return FormData(values)
+
+
+class ImageForm(Form):
+    label = StringField("Label", validators=[DataRequired(), Length(max=64)])
+    image = StringField(
+        "Image URL", validators=[Optional()],
+        description="Enter a /media/... URL or upload a file below.",
+    )
+    upload = FileField(
+        "Upload image",
+        description=(
+            "JPEG, PNG or WebP, up to 10 MiB and 20 million pixels. "
+            "Uploads are converted to WebP and replace the image URL."
+        ),
+        render_kw={"accept": "image/jpeg,image/png,image/webp"},
+    )
+    ascii_art = TextAreaField(
+        "ASCII art", validators=[Optional()], render_kw={"rows": 12},
+    )
+
+    def validate(self, extra_validators=None) -> bool:
+        valid = super().validate(extra_validators=extra_validators)
+        upload = self.upload.data
+        if not self.image.data and not (
+            isinstance(upload, UploadFile) and upload.filename
+        ):
+            self.image.errors.append("Upload an image or enter an image URL.")
+            return False
+        return valid
+
+
 class ImageAdmin(ModelView, model=Image):
+    media_root: Path
     column_list = [Image.label, Image.image]
     column_searchable_list = [Image.label, Image.image]
     column_default_sort = "label"
-    form_widget_args = {"ascii_art": {"rows": 12}}
+    form = ImageForm
+
+    def _save_upload(self, data: dict) -> Path | None:
+        upload = data.pop("upload", None)
+        if not isinstance(upload, UploadFile) or not upload.filename:
+            return None
+        try:
+            content = convert_image_to_webp(upload.file)
+        finally:
+            upload.file.close()
+        url = save_image_file(
+            BytesIO(content), label=data["label"], media_root=self.media_root,
+        )
+        data["image"] = url
+        return self.media_root / url.removeprefix("/media/")
+
+    async def _save_model(
+        self, request: Request, data: dict, pk: str | None = None,
+    ) -> Image:
+        path = await run_in_threadpool(self._save_upload, data)
+        try:
+            if pk is None:
+                return await super().insert_model(request, data)
+            return await super().update_model(request, pk, data)
+        except Exception:
+            if path is not None:
+                await run_in_threadpool(path.unlink, missing_ok=True)
+            raise
+
+    async def insert_model(self, request: Request, data: dict) -> Image:
+        return await self._save_model(request, data)
+
+    async def update_model(self, request: Request, pk: str, data: dict) -> Image:
+        return await self._save_model(request, data, pk)
 
 
 class DisplayAdmin(ModelView):
@@ -145,13 +234,16 @@ class CharacterQuestItemAdmin(ModelView, model=CharacterQuestItem):
 
 
 def setup_admin(app: FastAPI, engine: Engine, settings: Settings) -> Admin:
-    admin = Admin(
+    class ConfiguredImageAdmin(ImageAdmin):
+        media_root = settings.media_root
+
+    admin = GameAdmin(
         app,
         engine,
         title="Oponia Game",
         authentication_backend=AdminAuth(settings),
     )
-    admin.add_view(ImageAdmin)
+    admin.add_view(ConfiguredImageAdmin)
     admin.add_view(LocationAdmin)
     admin.add_view(EnemyAdmin)
     admin.add_view(ItemAdmin)

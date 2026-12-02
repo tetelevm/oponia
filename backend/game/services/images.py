@@ -4,7 +4,7 @@ from typing import BinaryIO
 from uuid import uuid4
 
 from PIL import Image as PillowImage
-from PIL import UnidentifiedImageError
+from PIL import ImageOps, UnidentifiedImageError
 from sqlalchemy.orm import Session
 
 from models import Image
@@ -15,10 +15,7 @@ MAX_PIXELS = 20_000_000
 IMAGE_EXTENSIONS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 
 
-def _validate_image(source: BinaryIO, label: str) -> tuple[bytes, str]:
-    if not label.strip() or len(label) > 64:
-        raise ValueError("Image label must contain 1 to 64 characters")
-
+def _validate_image(source: BinaryIO) -> tuple[bytes, str]:
     data = source.read(MAX_FILE_BYTES + 1)
     if len(data) > MAX_FILE_BYTES:
         raise ValueError("Image file must not exceed 10 MiB")
@@ -42,13 +39,30 @@ def _validate_image(source: BinaryIO, label: str) -> tuple[bytes, str]:
     return data, extension
 
 
+def convert_image_to_webp(source: BinaryIO, *, quality: int = 85) -> bytes:
+    """Validate and compress an image, preserving its size and transparency."""
+    if not 0 <= quality <= 100:
+        raise ValueError("WebP quality must be between 0 and 100")
+    data, _ = _validate_image(source)
+    output = BytesIO()
+    with PillowImage.open(BytesIO(data)) as original:
+        image = ImageOps.exif_transpose(original)
+        mode = "RGBA" if (
+            "A" in image.getbands() or "transparency" in image.info
+        ) else "RGB"
+        image.convert(mode).save(output, "WEBP", quality=quality, method=6)
+    return output.getvalue()
+
+
 def save_image_file(
     source: BinaryIO,
     *,
     label: str,
     media_root: Path | None = None,
 ) -> str:
-    data, extension = _validate_image(source, label)
+    if not label.strip() or len(label) > 64:
+        raise ValueError("Image label must contain 1 to 64 characters")
+    data, extension = _validate_image(source)
 
     root = media_root if media_root is not None else get_settings().media_root
     directory = root / "uploads"

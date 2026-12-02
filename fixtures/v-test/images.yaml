@@ -18,6 +18,23 @@
 - label: River
   image: images/locations/loc_river.webp
 
+# Location icons: no ASCII art.
+
+- label: City Icon
+  image: images/locations/icon_city.webp
+
+- label: Road Icon
+  image: images/locations/icon_road.webp
+
+- label: Village Icon
+  image: images/locations/icon_village.webp
+
+- label: Forest Icon
+  image: images/locations/icon_forest.webp
+
+- label: River Icon
+  image: images/locations/icon_river.webp
+
 # Enemies: ASCII 25 x 10 characters.
 
 - label: Wolf

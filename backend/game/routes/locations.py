@@ -37,6 +37,7 @@ def read_current_location(
             LocationSummarySchema(
                 slug=destination.slug,
                 name=destination.name,
+                icon=get_image_representation(destination.icon, image_format),
             )
             for destination in available_locations
         ],

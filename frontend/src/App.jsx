@@ -36,7 +36,7 @@ export default function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route element={<GameLayout />}>
-        <Route index element={<GameHomePage location={previewLocation} />} />
+        <Route index element={<GameHomePage />} />
         <Route path="character" element={<CharacterPage />} />
         <Route path="shop" element={<ShopPage />} />
         <Route

@@ -1,27 +1,44 @@
-import { Link } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 import enemiesIcon from '../../assets/icons/navigation/enemies.webp';
 import questsIcon from '../../assets/icons/navigation/quests.webp';
 import shopIcon from '../../assets/icons/navigation/shop.webp';
 import equipmentIcon from '../../assets/icons/navigation/equipment.webp';
 import battleIcon from '../../assets/icons/navigation/battle.webp';
+import eyesIcon from '../../assets/icons/navigation/eyes.webp';
 import '../../styles/location.css';
 
-export default function GameHomePage({ location }) {
+export default function GameHomePage() {
+  const { location, image, sell_multiplier, available_locations } = useOutletContext();
+  const hasShop = sell_multiplier > 0;
+
   return (
     <section className="location-page" aria-label={location.name}>
-      <div className="location-image">
-        <img src={location.image} alt="" width="800" height="400" />
-      </div>
+      {image && (
+        <div className="location-image">
+          <img src={image.value} alt="" width="800" height="400" />
+        </div>
+      )}
       <div className="location-shortcuts">
-        <Link
-          className="location-shortcut"
-          to="/shop"
-          aria-label="Shop"
-          title="Shop"
-        >
-          <img src={shopIcon} alt="" width="32" height="32" />
-          <span>Shop</span>
-        </Link>
+        {hasShop ? (
+          <Link
+            className="location-shortcut"
+            to="/shop"
+            aria-label="Shop"
+            title="Shop"
+          >
+            <img src={shopIcon} alt="" width="32" height="32" />
+            <span>Shop</span>
+          </Link>
+        ) : (
+          <button
+            className="location-shortcut"
+            type="button"
+            aria-label="Shop unavailable"
+            disabled
+          >
+            <img src={eyesIcon} alt="" width="32" height="32" />
+          </button>
+        )}
         <Link
           className="location-shortcut"
           to="/equipment"
@@ -36,7 +53,9 @@ export default function GameHomePage({ location }) {
           type="button"
           aria-label="Reserved shortcut"
           disabled
-        />
+        >
+          <img src={eyesIcon} alt="" width="32" height="32" />
+        </button>
         <button
           className="location-shortcut"
           type="button"
@@ -59,8 +78,13 @@ export default function GameHomePage({ location }) {
         </Link>
       </div>
       <ul className="location-list" aria-label="Available locations">
-        {location.availableLocations.map(destination => (
-          <li key={destination.slug}>{destination.name}</li>
+        {available_locations.map(destination => (
+          <li key={destination.slug}>
+            {destination.icon && (
+              <img src={destination.icon.value} alt="" width="32" height="32" />
+            )}
+            <span>{destination.name}</span>
+          </li>
         ))}
       </ul>
     </section>

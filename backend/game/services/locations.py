@@ -33,6 +33,7 @@ def get_available_locations(
         select(Location)
         .where(LocationConnection.source_id == location_id)
         .join(LocationConnection, LocationConnection.target_id == Location.id)
+        .options(joinedload(Location.icon))
         .order_by(LocationConnection.order, Location.slug)
     )
     return list(session.scalars(statement).all())

@@ -36,6 +36,7 @@ class ImageRepresentationSchema(BaseModel):
 class LocationSummarySchema(BaseModel):
     slug: str
     name: str
+    icon: ImageRepresentationSchema | None
 
 
 class LocationSchema(BaseModel):

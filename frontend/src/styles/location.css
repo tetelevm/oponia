@@ -86,7 +86,16 @@
 }
 
 .location-list li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   padding: 12px 16px;
+  font-size: 1.125rem;
+}
+
+.location-list img {
+  display: block;
+  flex-shrink: 0;
 }
 
 .location-list li + li {

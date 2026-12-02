@@ -1,0 +1,3 @@
+[submodule "cli_ent"]
+	path = cli_ent
+	url = git@github.com:tetelevm/oponia-cli.git

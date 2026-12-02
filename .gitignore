@@ -46,3 +46,6 @@ media/uploads/*
 *.log
 *.sqlite
 *.sqlite3
+
+# temporary ignoring
+/cli_ent/

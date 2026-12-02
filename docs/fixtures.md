@@ -3,11 +3,11 @@
 After [applying migrations](launch.md), run from the repository root:
 
 ```bash
-docker compose exec game python fixtures.py load v-test
-docker compose exec game python fixtures.py remove v-test
+docker compose exec game python -m scripts.fixtures load v-test
+docker compose exec game python -m scripts.fixtures remove v-test
 ```
 
-For local Python, run `uv run python fixtures.py <load|remove> v-test` from
+For local Python, run `uv run python -m scripts.fixtures <load|remove> v-test` from
 `backend/game`. Compose mounts `fixtures/` read-only at `/fixtures`.
 
 ## Loading and removal

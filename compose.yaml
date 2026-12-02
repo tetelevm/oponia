@@ -34,7 +34,7 @@ services:
       rabbitmq:
         condition: service_healthy
     healthcheck:
-      test: [CMD, python, healthcheck.py]
+      test: [CMD, python, -m, scripts.healthcheck]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -57,7 +57,7 @@ services:
       rabbitmq:
         condition: service_healthy
     healthcheck:
-      test: [CMD, python, healthcheck.py]
+      test: [CMD, python, -m, scripts.healthcheck]
       interval: 10s
       timeout: 5s
       retries: 5

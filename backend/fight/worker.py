@@ -5,7 +5,7 @@ import os
 import aio_pika
 
 from handlers import handle_message
-from healthcheck import clear_ready, mark_ready
+from scripts.healthcheck import clear_ready, mark_ready
 
 QUEUE_NAME = "fight.inbox"
 logger = logging.getLogger(__name__)

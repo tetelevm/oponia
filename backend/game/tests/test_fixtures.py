@@ -8,11 +8,11 @@ from sqlalchemy.exc import IntegrityError
 import yaml
 
 from database_case import DatabaseTestCase
-from fixtures import FixtureLoader
 from models import (
     Character, CharacterItem, Enemy, Image, Item, ItemLocation, ItemType, Location,
     LocationConnection,
 )
+from scripts.fixtures import FixtureLoader
 from settings import REPO_ROOT
 
 

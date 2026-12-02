@@ -30,7 +30,7 @@ repository root.
 4. Load or update test fixtures:
 
    ```bash
-   docker compose exec game python fixtures.py load v-test
+   docker compose exec game python -m scripts.fixtures load v-test
    ```
 
    Create a character in the [admin](admin.md) and select a location; fixtures

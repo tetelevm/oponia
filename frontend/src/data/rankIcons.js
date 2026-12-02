@@ -10,10 +10,11 @@ const rankGroups = {
   '03': ['Centurion', 'Gladiator', 'Knight', 'Crusader', 'Paladin'],
   '04': ['Master', 'Grandmaster', 'Champion', 'Exemplar', 'Hero'],
   '05': ['Vanquisher', 'Reaper', 'Ravager', 'Overlord', 'Legend'],
-  '06': ['Mythic', 'Ascendant', 'Demigod', 'Titan', 'Deity'],
-  nephilim: ['Nephilim'],
-  cataclysm: ['Cataclysm'],
-  unbound: ['Unbound'],
+  '06': ['Mythic', 'Ascendant', 'Celestial', 'Titan', 'Demigod'],
+  'extra': ['Deity'],
+  'nephilim': ['Nephilim'],
+  'cataclysm': ['Cataclysm'],
+  'unbound': ['Unbound'],
 };
 
 export function getRankIcon(name) {

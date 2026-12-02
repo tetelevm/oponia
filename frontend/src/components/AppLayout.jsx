@@ -3,7 +3,7 @@ import CharacterSummary from './CharacterSummary.jsx';
 import DevNavigation from './DevNavigation.jsx';
 import '../styles/layout.css';
 
-export default function AppLayout({ character, location }) {
+export default function AppLayout({ character, location, children }) {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -21,7 +21,7 @@ export default function AppLayout({ character, location }) {
       {import.meta.env.DEV && <DevNavigation />}
       <div className="column page-column">
         <main id="main-content" tabIndex={-1}>
-          <Outlet />
+          {children ?? <Outlet />}
         </main>
       </div>
     </>

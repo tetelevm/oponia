@@ -1,17 +1,18 @@
+import { useOutletContext } from 'react-router';
 import Stats from '../../components/Stats.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import { LEVEL_EXPERIENCE } from '../../constants/game.js';
 import { getRankIcon } from '../../data/rankIcons.js';
-import { getCharacterLevel } from '../../utils/character.js';
+import characterImage from '../../assets/tests/character.webp';
 import characterIcon from '../../assets/icons/navigation/character.webp';
 import equipmentIcon from '../../assets/icons/navigation/equipment.webp';
 import levelIcon from '../../assets/icons/stats/level.webp';
 import experienceIcon from '../../assets/icons/stats/experience.webp';
 import '../../styles/character.css';
 
-export default function CharacterPage({ character }) {
-  const experience = character.experience ?? 0;
-  const level = getCharacterLevel(character);
+export default function CharacterPage() {
+  const { character_summary: character, experience, stats } = useOutletContext();
+  const { level } = character;
   const lastLevelExperience = Math.max(...Object.values(LEVEL_EXPERIENCE));
   const previousLevelExperience = LEVEL_EXPERIENCE[level]
     ?? lastLevelExperience;
@@ -65,17 +66,15 @@ export default function CharacterPage({ character }) {
               </tr>
             </tbody>
           </table>
-          {character.image && (
-            <img
-              className="character-portrait"
-              src={character.image}
-              alt={character.nickname}
-              width="300"
-              height="300"
-            />
-          )}
+          <img
+            className="character-portrait"
+            src={characterImage}
+            alt={character.nickname}
+            width="300"
+            height="300"
+          />
         </div>
-        <Stats stats={character} level={level} />
+        <Stats stats={stats} level={level} />
       </div>
     </section>
   );

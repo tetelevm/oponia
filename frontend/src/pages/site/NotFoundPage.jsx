@@ -5,7 +5,7 @@ export default function NotFoundPage() {
   return (
     <PagePlaceholder title="404 — Page not found">
       <p>This page does not exist.</p>
-      <Link className="button" to="/home">Back to home</Link>
+      <Link className="button" to="/">Back</Link>
     </PagePlaceholder>
   );
 }

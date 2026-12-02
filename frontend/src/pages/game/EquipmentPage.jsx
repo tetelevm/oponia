@@ -5,6 +5,7 @@ import PageHeader from '../../components/PageHeader.jsx';
 import EquipmentItemPage from './EquipmentItemPage.jsx';
 import NotFoundPage from '../site/NotFoundPage.jsx';
 import equipmentIcon from '../../assets/icons/navigation/equipment.webp';
+import characterIcon from '../../assets/icons/navigation/character.webp';
 import equippedIcon from '../../assets/icons/stats/equipped.webp';
 import { equipmentTypes } from '../../data/itemTypes.js';
 import '../../styles/equipment.css';
@@ -12,7 +13,11 @@ import '../../styles/equipment.css';
 export default function EquipmentPage() {
   return (
     <section className="page">
-      <PageHeader title="Equipment" icon={equipmentIcon} />
+      <PageHeader
+        title="Equipment"
+        icon={equipmentIcon}
+        links={[{ to: '/character', label: 'Character', icon: characterIcon }]}
+      />
       <nav aria-label="Equipment categories">
         <ItemCategories types={equipmentTypes} basePath="/equipment" />
       </nav>

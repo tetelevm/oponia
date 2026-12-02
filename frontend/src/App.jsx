@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Route, Routes } from 'react-router';
 import AppLayout from './components/AppLayout.jsx';
+import GameLayout from './components/GameLayout.jsx';
 import HomePage from './pages/site/HomePage.jsx';
 import RegisterPage from './pages/site/RegisterPage.jsx';
 import NotFoundPage from './pages/site/NotFoundPage.jsx';
@@ -14,13 +15,10 @@ import ResultsPage from './pages/game/ResultsPage.jsx';
 import BankPage from './pages/game/BankPage.jsx';
 import EquipmentPage, { EquipmentSectionPage } from './pages/game/EquipmentPage.jsx';
 import QuestsPage from './pages/game/QuestsPage.jsx';
-import { previewCharacter, previewLocation } from './data/previewGame.js';
+import { previewLocation } from './data/previewGame.js';
 import { getPreviewInventoryItems } from './data/previewShop.js';
 
-export default function App({
-  character = previewCharacter,
-  location = previewLocation,
-}) {
+export default function App() {
   const [inventory, setInventory] = useState(getPreviewInventoryItems);
 
   function toggleEquipped(id) {
@@ -37,13 +35,13 @@ export default function App({
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-      <Route element={<AppLayout character={character} location={location} />}>
-        <Route index element={<GameHomePage location={location} />} />
-        <Route path="character" element={<CharacterPage character={character} />} />
+      <Route element={<GameLayout />}>
+        <Route index element={<GameHomePage location={previewLocation} />} />
+        <Route path="character" element={<CharacterPage />} />
         <Route path="shop" element={<ShopPage />} />
         <Route
           path="shop/:itemType"
-          element={<ShopSectionPage location={location} />}
+          element={<ShopSectionPage location={previewLocation} />}
         />
         <Route path="enemies" element={<EnemiesPage />} />
         <Route path="battle" element={<BattlePage />} />

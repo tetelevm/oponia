@@ -8,15 +8,22 @@ import eyesIcon from '../../assets/icons/navigation/eyes.webp';
 import '../../styles/location.css';
 
 export default function GameHomePage() {
-  const { location, image, sell_multiplier, available_locations } = useOutletContext();
+  const {
+    location, image, description, sell_multiplier, available_locations,
+  } = useOutletContext();
   const hasShop = sell_multiplier > 0;
 
   return (
     <section className="location-page" aria-label={location.name}>
       {image && (
-        <div className="location-image">
+        <figure className="location-image" tabIndex={description ? 0 : undefined}>
           <img src={image.value} alt="" width="800" height="400" />
-        </div>
+          {description && (
+            <figcaption className="location-description">
+              <p>{description}</p>
+            </figcaption>
+          )}
+        </figure>
       )}
       <div className="location-shortcuts">
         {hasShop ? (

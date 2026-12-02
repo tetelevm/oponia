@@ -4,8 +4,10 @@
 }
 
 .location-image {
+  position: relative;
   aspect-ratio: 2 / 1;
   overflow: hidden;
+  margin: 0;
   border: 4px solid var(--color-wood);
   background: var(--color-wood);
 }
@@ -16,6 +18,53 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+}
+
+.location-description {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  padding: clamp(16px, 4vw, 32px);
+  color: var(--color-cream);
+  background: rgb(0 0 0 / 88%);
+  font-size: clamp(1rem, 2.5vw, 1.125rem);
+  line-height: 1.6;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 160ms ease, visibility 0s;
+}
+
+.location-description p {
+  width: fit-content;
+  max-width: min(100%, 50ch);
+  margin: auto;
+  white-space: pre-wrap;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+
+  font-size: 1.5rem;
+  font-weight: bolder;
+  line-height: 3rem;
+}
+
+.location-image:hover .location-description,
+.location-image:focus .location-description {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.location-image:hover:not(:focus) .location-description {
+  transition-delay: 1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-description {
+    transition-duration: 0s;
+  }
 }
 
 .location-shortcuts {

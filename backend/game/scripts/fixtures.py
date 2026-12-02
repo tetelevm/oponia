@@ -2,6 +2,7 @@ import argparse
 from datetime import timedelta
 import json
 from pathlib import Path
+from uuid import UUID
 
 from sqlalchemy import delete, select
 from sqlalchemy.exc import SQLAlchemyError
@@ -10,7 +11,7 @@ import yaml
 
 from database import get_engine
 from models import (
-    Enemy, EnemyLocation, Image, Item, ItemLocation, ItemType,
+    Character, Enemy, EnemyLocation, Image, Item, ItemLocation, ItemType,
     Location, LocationConnection,
 )
 from services.images import create_image, save_image_file
@@ -69,6 +70,7 @@ class FixtureLoader:
                     "locations": self._load_locations(),
                     "enemies": self._load_enemies(),
                     "items": self._load_items(),
+                    "characters": self._load_characters(),
                 }
                 files = self._unreferenced_files(self._retired_urls)
         except Exception:
@@ -87,12 +89,14 @@ class FixtureLoader:
         image_rows = _read_yaml(self.directory / "images.yaml")
         location_rows = _read_yaml(self.directory / "locations.yaml")
         enemy_rows = _read_yaml(self.directory / "enemies.yaml")
+        character_rows = self._read_characters()
         item_rows = [
             row for path in sorted((self.directory / "items").glob("*.yaml"))
             for row in _read_yaml(path)
         ]
         with self.session.begin():
             counts = {
+                "characters": self._remove_records(Character, character_rows, "id"),
                 "items": self._remove_records(Item, item_rows),
                 "enemies": self._remove_records(Enemy, enemy_rows),
                 "locations": self._remove_records(Location, location_rows),
@@ -102,10 +106,14 @@ class FixtureLoader:
             path.unlink(missing_ok=True)
         return counts
 
-    def _remove_records(self, model: type, rows: list[dict]) -> int:
-        slugs = [row["slug"] for row in rows]
+    def _remove_records(
+        self, model: type, rows: list[dict], key_field: str = "slug",
+    ) -> int:
+        keys = [row[key_field] for row in rows]
         deleted = self.session.scalars(
-            delete(model).where(model.slug.in_(slugs)).returning(model.id),
+            delete(model)
+            .where(getattr(model, key_field).in_(keys))
+            .returning(model.id),
         ).all()
         return len(deleted)
 
@@ -142,12 +150,16 @@ class FixtureLoader:
             if getattr(record, field) != value:
                 setattr(record, field, value)
 
-    def _upsert(self, model: type, row: dict):
-        key = (model, row["slug"])
+    def _upsert(self, model: type, row: dict, key_field: str = "slug"):
+        key = (model, str(row[key_field]))
         if key in self._seen_keys:
-            raise ValueError(f"Duplicate {model.__name__} slug: {row['slug']}")
+            raise ValueError(
+                f"Duplicate {model.__name__} {key_field}: {row[key_field]}"
+            )
         self._seen_keys.add(key)
-        record = self.session.scalar(select(model).where(model.slug == row["slug"]))
+        record = self.session.scalar(
+            select(model).where(getattr(model, key_field) == row[key_field])
+        )
         if record is None:
             record = model(**row)
             self.session.add(record)
@@ -273,6 +285,21 @@ class FixtureLoader:
                 count += 1
         self.session.flush()
         return count
+
+    def _read_characters(self) -> list[dict]:
+        path = self.directory / "characters.yaml"
+        rows = _read_yaml(path) if path.exists() else []
+        for row in rows:
+            row["id"] = UUID(row["id"])
+        return rows
+
+    def _load_characters(self) -> int:
+        rows = self._read_characters()
+        for row in rows:
+            row["location_id"] = self._locations[row.pop("location")].id
+            self._upsert(Character, row, "id")
+        self.session.flush()
+        return len(rows)
 
 
 def main() -> None:

@@ -1,0 +1,16 @@
+# Test characters only. Keep IDs stable when changing their fields.
+- id: 81cb810f-5e3c-4435-9116-65d903d539f6
+  nickname: Traveler
+  location: city_0001
+  level: 2
+  experience: 123
+  fame: 10
+  health: 123
+  damage: 67
+  armor: 23
+  special_effects:
+    piercing: 14
+    penetration: 27
+  coins: 123456
+  platinum: 3
+  coupons: 0

@@ -1,11 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_session
-from dependencies import get_current_location
-from models import Location
+from dependencies import get_current_character, get_current_location
+from models import Character, Location
 from schemas.components import ImageFormat, LocationSummarySchema
 from schemas.responses import BaseResponseSchema, CurrentLocationSchema
 from services import locations
@@ -16,16 +16,11 @@ from .images import get_image_representation
 router = APIRouter(tags=["locations"])
 
 
-@router.get(
-    "/location",
-    response_model=CurrentLocationSchema,
-    responses={404: {"description": "Character not found"}},
-)
-def read_current_location(
-    session: Annotated[Session, Depends(get_session)],
-    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-    location: Annotated[Location, Depends(get_current_location)],
-    image_format: ImageFormat = ImageFormat.URL,
+def _location_response(
+    session: Session,
+    context: BaseResponseSchema,
+    location: Location,
+    image_format: ImageFormat,
 ) -> CurrentLocationSchema:
     available_locations = locations.get_available_locations(session, location.id)
     return CurrentLocationSchema(
@@ -42,3 +37,37 @@ def read_current_location(
             for destination in available_locations
         ],
     )
+
+
+@router.get(
+    "/location",
+    response_model=CurrentLocationSchema,
+    responses={404: {"description": "Character not found"}},
+)
+def read_current_location(
+    session: Annotated[Session, Depends(get_session)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
+    location: Annotated[Location, Depends(get_current_location)],
+    image_format: ImageFormat = ImageFormat.URL,
+) -> CurrentLocationSchema:
+    return _location_response(session, context, location, image_format)
+
+
+@router.post(
+    "/location/{slug}",
+    response_model=CurrentLocationSchema,
+    responses={404: {"description": "Character not found or location unavailable"}},
+)
+def move_to_location(
+    slug: str,
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+    image_format: ImageFormat = ImageFormat.URL,
+) -> CurrentLocationSchema:
+    try:
+        destination = locations.move_character(session, character.id, slug)
+    except locations.LocationUnavailableError as exc:
+        raise HTTPException(status_code=404, detail="Location not available") from exc
+
+    context = get_page_context(character=character, location=destination)
+    return _location_response(session, context, destination, image_format)

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import enemiesIcon from '../../assets/icons/navigation/enemies.webp';
 import questsIcon from '../../assets/icons/navigation/quests.webp';
@@ -9,9 +10,54 @@ import '../../styles/location.css';
 
 export default function GameHomePage() {
   const {
-    location, image, description, sell_multiplier, available_locations,
+    location, image, description, sell_multiplier, available_locations, updatePage,
   } = useOutletContext();
+  const [movingTo, setMovingTo] = useState(null);
+  const [moveError, setMoveError] = useState(null);
+  const moveRequest = useRef(null);
   const hasShop = sell_multiplier > 0;
+
+  useEffect(() => () => moveRequest.current?.abort(), []);
+
+  async function moveTo(destination) {
+    if (moveRequest.current) {
+      return;
+    }
+
+    const controller = new AbortController();
+    moveRequest.current = controller;
+    setMovingTo(destination.name);
+    setMoveError(null);
+
+    try {
+      const response = await fetch(
+        `/api/location/${encodeURIComponent(destination.slug)}`,
+        { method: 'POST', signal: controller.signal },
+      );
+      if (controller.signal.aborted) {
+        return;
+      }
+      if (!response.ok) {
+        setMoveError(response.status === 404
+          ? 'This location is no longer available.'
+          : 'Unable to travel. Please try again.');
+        return;
+      }
+      const data = await response.json();
+      if (!controller.signal.aborted) {
+        updatePage(data);
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        setMoveError('Unable to travel. Please try again.');
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setMovingTo(null);
+      }
+      moveRequest.current = null;
+    }
+  }
 
   return (
     <section className="location-page" aria-label={location.name}>
@@ -84,13 +130,26 @@ export default function GameHomePage() {
           Enemies
         </Link>
       </div>
-      <ul className="location-list" aria-label="Available locations">
+      {movingTo && <p role="status">Traveling to {movingTo}...</p>}
+      {moveError && <p role="alert">{moveError}</p>}
+      <ul
+        className="location-list"
+        aria-label="Available locations"
+        aria-busy={movingTo !== null}
+      >
         {available_locations.map(destination => (
           <li key={destination.slug}>
-            {destination.icon && (
-              <img src={destination.icon.value} alt="" width="32" height="32" />
-            )}
-            <span>{destination.name}</span>
+            <button
+              type="button"
+              className="location-destination"
+              disabled={movingTo !== null}
+              onClick={() => moveTo(destination)}
+            >
+              {destination.icon && (
+                <img src={destination.icon.value} alt="" width="32" height="32" />
+              )}
+              <span>{destination.name}</span>
+            </button>
           </li>
         ))}
       </ul>

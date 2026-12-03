@@ -52,6 +52,12 @@ export default function GameLayout() {
     return () => controller.abort();
   }, [endpoint, page, attempt]);
 
+  function updatePage(data) {
+    setResult(current => current.endpoint === endpoint
+      ? { endpoint, data, error: null }
+      : current);
+  }
+
   return (
     <AppLayout
       character={data?.character_summary}
@@ -65,7 +71,7 @@ export default function GameLayout() {
           </button>
         </section>
       ) : data ? (
-        <Outlet context={data} />
+        <Outlet context={{ ...data, updatePage }} />
       ) : (
         <p className="panel" role="status">Loading {page}...</p>
       )}

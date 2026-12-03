@@ -1,4 +1,4 @@
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useOutletContext, useParams } from 'react-router';
 import ItemCategories from '../../components/ItemCategories.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import NotFoundPage from '../site/NotFoundPage.jsx';
@@ -8,9 +8,13 @@ import shopIcon from '../../assets/icons/navigation/shop.webp';
 import bankIcon from '../../assets/icons/navigation/bank.webp';
 import sellIcon from '../../assets/icons/navigation/sell.webp';
 import { itemTypes } from '../../data/itemTypes.js';
+import { getPreviewSellItems } from '../../data/previewShop.js';
 import '../../styles/shop.css';
 
 export default function ShopPage() {
+  const { item_types } = useOutletContext();
+  const categories = itemTypes.filter(([type]) => item_types.includes(type));
+
   return (
     <section className="page">
       <PageHeader
@@ -25,33 +29,50 @@ export default function ShopPage() {
             <span>Sell items</span>
           </Link>
         </div>
-        <ItemCategories types={itemTypes} basePath="/shop" />
+        <ItemCategories types={categories} basePath="/shop" />
       </nav>
     </section>
   );
 }
 
-export function ShopSectionPage({ location }) {
-  const { itemType } = useParams();
+export function ShopSectionPage() {
+  const { itemType, slug } = useParams();
   const { state } = useLocation();
+  const data = useOutletContext();
   const isSelling = itemType === 'sell';
   const section = isSelling
     ? ['sell', 'Sell items', sellIcon]
     : itemTypes.find(([type]) => type === itemType);
 
-  if (!section) {
+  if (!section || (isSelling && slug)) {
     return <NotFoundPage />;
   }
 
   const [, title, icon] = section;
+  const items = isSelling
+    ? getPreviewSellItems(data)
+    : data.items?.map(item => ({
+      ...item,
+      icon: item.icon?.value ?? icon,
+    }));
 
-  if (isSelling ? state?.id : state?.slug) {
+  if (isSelling ? state?.id : slug) {
+    const item = isSelling
+      ? items.find(candidate => candidate.id === state.id)
+      : {
+        ...data,
+        ...data.stats,
+        type: itemType,
+        image: data.image?.value,
+      };
+    if (!item) {
+      return <NotFoundPage />;
+    }
+
     return (
       <ShopItemPage
-        itemType={itemType}
-        id={state.id}
-        slug={state.slug}
-        location={location}
+        item={item}
+        backTo={`/shop/${itemType}`}
         selling={isSelling}
       />
     );
@@ -62,7 +83,7 @@ export function ShopSectionPage({ location }) {
       itemType={itemType}
       title={title}
       icon={icon}
-      location={location}
+      items={items}
       selling={isSelling}
     />
   );

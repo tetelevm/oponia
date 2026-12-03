@@ -105,6 +105,7 @@ def read_shop_item(
         price_platinum=item.price_platinum,
         quantity=item.quantity,
         image=get_image_representation(item.image, image_format),
+        description=item.description,
         stats=StatsSchema.model_validate(item),
         lifetime=item.lifetime,
         durability=item.durability,

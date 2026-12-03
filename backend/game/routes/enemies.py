@@ -71,5 +71,6 @@ def read_enemy(
         slug=enemy.slug,
         icon=get_image_representation(enemy.icon, image_format),
         image=get_image_representation(enemy.image, image_format),
+        description=enemy.description,
         stats=StatsSchema.model_validate(enemy),
     )

@@ -21,20 +21,6 @@ const items = previewItems.map(item => ({
     ?? typeIcons[`../assets/icons/item-types/${item.type}.webp`],
 }));
 
-// Temporary fixture data until shop API integration.
-export function getPreviewShopItems(itemType, locationSlug) {
-  return items
-    .filter(item => item.type === itemType)
-    .flatMap(item => item.location_links
-      .filter(link => link.location === locationSlug)
-      .map(link => ({
-        ...item,
-        order: link.order,
-      })))
-    .sort((left, right) => left.order - right.order
-      || left.slug.localeCompare(right.slug));
-}
-
 export function getPreviewInventoryItems() {
   return previewInventory.flatMap(entry => {
     const item = items.find(candidate => candidate.slug === entry.slug);

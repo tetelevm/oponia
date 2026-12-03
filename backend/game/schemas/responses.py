@@ -39,6 +39,7 @@ class EnemiesResponseSchema(BaseResponseSchema):
 
 class EnemyResponseSchema(EnemySummarySchema, BaseResponseSchema):
     image: ImageRepresentationSchema | None
+    description: str | None
     stats: StatsSchema
 
 
@@ -52,6 +53,7 @@ class ShopItemsResponseSchema(BaseResponseSchema):
 
 class ItemResponseSchema(ItemSummarySchema, BaseResponseSchema):
     image: ImageRepresentationSchema | None
+    description: str | None
     stats: StatsSchema
     lifetime: timedelta | None
     durability: int | None

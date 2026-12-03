@@ -4,8 +4,6 @@ import ItemHeader from '../../components/ItemHeader.jsx';
 import Currencies from '../../components/Currencies.jsx';
 import QuantitySelector from '../../components/QuantitySelector.jsx';
 import Stats from '../../components/Stats.jsx';
-import { getPreviewSellItems, getPreviewShopItems } from '../../data/previewShop.js';
-import NotFoundPage from '../site/NotFoundPage.jsx';
 import '../../styles/shop-item.css';
 
 function ItemPurchase({ item, selling }) {
@@ -32,7 +30,7 @@ function ItemPurchase({ item, selling }) {
             <QuantitySelector value={quantity} onChange={setQuantity} />
           </div>
         )}
-        <button className="item-buy-button" type="button">
+        <button className="item-buy-button" type="button" disabled>
           {selling ? 'Sell' : 'Buy'}
         </button>
       </div>
@@ -41,27 +39,16 @@ function ItemPurchase({ item, selling }) {
 }
 
 export default function ShopItemPage({
-  itemType, id, slug, location, selling = false,
+  item, backTo, selling = false,
 }) {
-  const items = selling
-    ? getPreviewSellItems(location)
-    : getPreviewShopItems(itemType, location.slug);
-  const item = items.find(candidate => selling
-    ? candidate.id === id
-    : candidate.slug === slug);
-
-  if (!item) {
-    return <NotFoundPage />;
-  }
-
   return (
     <section className="page">
-      <ItemHeader item={item} backTo={`/shop/${itemType}`} />
+      <ItemHeader item={item} backTo={backTo} />
       <div className="panel">
         <ItemDescription item={item} />
         {item.type !== 'quest_item' && <Stats stats={item} />}
         <ItemPurchase
-          key={`${itemType}:${selling ? item.id : item.slug}`}
+          key={selling ? item.id : item.slug}
           item={item}
           selling={selling}
         />

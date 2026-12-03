@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import AppLayout from './AppLayout.jsx';
+import NotFoundPage from '../pages/site/NotFoundPage.jsx';
 
 export default function GameLayout() {
   const { pathname } = useLocation();
-  const page = pathname === '/' ? 'location' : 'character';
-  const endpoint = `/api/${page}`;
+  const path = pathname.replace(/\/$/, '') || '/';
+  const resource = path.split('/')[1];
+  const page = path === '/' || path === '/shop/sell'
+    ? 'location'
+    : ['shop', 'enemies'].includes(resource) ? resource : 'character';
+  const usesPageApi = page === 'shop' || page === 'enemies';
+  const endpoint = usesPageApi ? `/api${path}` : `/api/${page}`;
   const [result, setResult] = useState({ endpoint: null, data: null, error: null });
   const [attempt, setAttempt] = useState(0);
   const { data, error } = result.endpoint === endpoint
@@ -21,18 +27,23 @@ export default function GameLayout() {
         const response = await fetch(endpoint, {
           signal: controller.signal,
         });
+        if (controller.signal.aborted) {
+          return;
+        }
+        if (response.status === 404 || response.status === 422) {
+          setResult({ endpoint, data: null, error: 'not-found' });
+          return;
+        }
         if (!response.ok) {
-          throw new Error(response.status === 404
-            ? 'Character not found.'
-            : `Unable to load ${page}.`);
+          throw new Error(`Unable to load ${page}.`);
         }
         const data = await response.json();
         if (!controller.signal.aborted) {
           setResult({ endpoint, data, error: null });
         }
-      } catch (error) {
+      } catch {
         if (!controller.signal.aborted) {
-          setResult({ endpoint, data: null, error: error.message });
+          setResult({ endpoint, data: null, error: `Unable to load ${page}.` });
         }
       }
     }
@@ -46,7 +57,7 @@ export default function GameLayout() {
       character={data?.character_summary}
       location={data?.location}
     >
-      {error ? (
+      {error === 'not-found' ? <NotFoundPage /> : error ? (
         <section className="page">
           <p className="panel" role="alert">{error}</p>
           <button type="button" onClick={() => setAttempt(value => value + 1)}>

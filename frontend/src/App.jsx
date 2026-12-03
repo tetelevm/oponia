@@ -10,12 +10,12 @@ import GameHomePage from './pages/game/GameHomePage.jsx';
 import CharacterPage from './pages/game/CharacterPage.jsx';
 import ShopPage, { ShopSectionPage } from './pages/game/ShopPage.jsx';
 import EnemiesPage from './pages/game/EnemiesPage.jsx';
+import EnemyPage from './pages/game/EnemyPage.jsx';
 import BattlePage from './pages/game/BattlePage.jsx';
 import ResultsPage from './pages/game/ResultsPage.jsx';
 import BankPage from './pages/game/BankPage.jsx';
 import EquipmentPage, { EquipmentSectionPage } from './pages/game/EquipmentPage.jsx';
 import QuestsPage from './pages/game/QuestsPage.jsx';
-import { previewLocation } from './data/previewGame.js';
 import { getPreviewInventoryItems } from './data/previewShop.js';
 
 export default function App() {
@@ -41,9 +41,14 @@ export default function App() {
         <Route path="shop" element={<ShopPage />} />
         <Route
           path="shop/:itemType"
-          element={<ShopSectionPage location={previewLocation} />}
+          element={<ShopSectionPage />}
+        />
+        <Route
+          path="shop/:itemType/:slug"
+          element={<ShopSectionPage />}
         />
         <Route path="enemies" element={<EnemiesPage />} />
+        <Route path="enemies/:slug" element={<EnemyPage />} />
         <Route path="battle" element={<BattlePage />} />
         <Route path="results" element={<ResultsPage />} />
         <Route path="bank" element={<BankPage />} />

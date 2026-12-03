@@ -1,16 +1,11 @@
 import ItemRow from '../../components/ItemRow.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import Currencies from '../../components/Currencies.jsx';
-import { getPreviewSellItems, getPreviewShopItems } from '../../data/previewShop.js';
 import '../../styles/shop-items.css';
 
 export default function ShopItemsPage({
-  itemType, title, icon, location, selling = false,
+  itemType, title, icon, items, selling = false,
 }) {
-  const items = selling
-    ? getPreviewSellItems(location)
-    : getPreviewShopItems(itemType, location.slug);
-
   return (
     <section className="page">
       <PageHeader title={title} icon={icon} backTo="/shop" />
@@ -20,8 +15,9 @@ export default function ShopItemsPage({
             <li key={selling ? item.id : item.slug}>
               <ItemRow
                 item={item}
-                to={`/shop/${itemType}`}
-                state={selling ? { id: item.id } : { slug: item.slug }}
+                to={selling ? '/shop/sell'
+                  : `/shop/${itemType}/${encodeURIComponent(item.slug)}`}
+                state={selling ? { id: item.id } : undefined}
               >
                 <span className="shop-item-price" aria-label="Price">
                   <Currencies

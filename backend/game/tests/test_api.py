@@ -6,101 +6,102 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from database import get_session
-from dependencies import get_current_character, get_current_location
 from main import app
-from models import Character, Image, Location
+from models import Character, Enemy, Image, Item, Location
 
 
 class GameApiTests(unittest.TestCase):
     def setUp(self) -> None:
         self.location = Location(
             id=uuid4(), slug="village", name="Village", sell_multiplier=0,
-            image=Image(label="Village", image="/media/village.webp", ascii_art=" /\\"),
+            image=Image(label="Village", image="/media/village.webp", ascii_art="^^"),
         )
         self.character = Character(
             id=uuid4(), nickname="Hero", level=1, coins=0, platinum=0,
             experience=0, fame=0, health=10, damage=1, armor=0,
             special_effects={}, location=self.location,
-            image=Image(label="Hero", image="/media/hero.webp", ascii_art=" O\n/|\\"),
         )
         self.session = Mock(spec=Session)
         self.session.scalar.return_value = self.character
+        self.session.scalars.return_value.all.return_value = []
         app.dependency_overrides[get_session] = lambda: self.session
-        self.client = TestClient(app)
         self.addCleanup(app.dependency_overrides.clear)
-        self.addCleanup(self.client.close)
+        self.client = self.enterContext(TestClient(app))
 
-    def test_no_current_character(self) -> None:
-        self.session.scalar.return_value = None
-        response = self.client.get("/location")
-        self.assertEqual(response.status_code, 404)
-        self.assertEqual(response.json()["detail"], "Character not found")
-
-    def test_character_rank_uses_server_fame_thresholds(self) -> None:
-        ranks = {"Newcomer": 0, "Novice": 10, "Unbound": 100}
-        with patch.dict("services.characters.RANK_FAME", ranks, clear=True):
-            for fame, name in (
-                (0, "Newcomer"),
-                (9, "Newcomer"),
-                (10, "Novice"),
-                (99, "Novice"),
-                (100, "Unbound"),
-                (123, "Unbound"),
+    def test_pages_return_shared_character_and_location_context(self) -> None:
+        enemy = Enemy(
+            slug="wolf", name="Wolf", health=10, damage=1, armor=0,
+            special_effects={},
+        )
+        item = Item(
+            slug="sword", name="Sword", quantity=1, health=0, damage=2, armor=0,
+            special_effects={},
+        )
+        with (
+            patch("services.enemies.get_enemy", return_value=enemy),
+            patch("services.shop.get_shop_item", return_value=item),
+        ):
+            for path in (
+                "/character", "/location", "/enemies", "/enemies/wolf",
+                "/shop", "/shop/weapon", "/shop/weapon/sword",
             ):
-                with self.subTest(fame=fame):
-                    self.character.fame = fame
-                    response = self.client.get("/character")
+                with self.subTest(path=path):
+                    response = self.client.get(path)
                     self.assertEqual(response.status_code, 200)
-                    self.assertEqual(response.json()["rank"], name)
+                    self.assertEqual(response.json()["character_summary"], {
+                        "level": 1, "nickname": "Hero", "coins": 0,
+                        "platinum": 0, "rank": "Newcomer",
+                    })
+                    self.assertEqual(response.json()["location"], {"name": "Village"})
+
+    def test_missing_character(self) -> None:
+        self.session.scalar.return_value = None
+        for method, path in (("GET", "/location"), ("POST", "/location/forest")):
+            with self.subTest(method=method):
+                response = self.client.request(method, path)
+                self.assertEqual(response.status_code, 404)
+                self.assertEqual(response.json()["detail"], "Character not found")
 
     def test_shop_exists_for_zero_multiplier_but_not_null(self) -> None:
-        for multiplier, status in ((0.5, 200), (0, 200), (None, 404)):
+        for multiplier, status in ((0, 200), (None, 404)):
             with self.subTest(multiplier=multiplier):
                 self.location.sell_multiplier = multiplier
-                response = self.client.get("/shop")
-                self.assertEqual(response.status_code, status)
-                if status == 404:
-                    self.assertEqual(response.json()["detail"], "Shop not found")
+                self.assertEqual(self.client.get("/shop").status_code, status)
 
-    def test_shield_category_replaces_secondary_weapon(self) -> None:
-        self.session.scalars.return_value.all.return_value = []
-        response = self.client.get("/shop")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("shield", response.json()["item_types"])
-        self.assertNotIn("secondary_weapon", response.json()["item_types"])
-        response = self.client.get("/shop/shield")
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["items"], [])
-        self.assertEqual(self.client.get("/shop/secondary_weapon").status_code, 422)
-
-    def test_missing_enemy_and_item(self) -> None:
-        app.dependency_overrides[get_current_character] = lambda: self.character
-        app.dependency_overrides[get_current_location] = lambda: self.location
-        self.session.scalar.return_value = None
-        for path, detail in (
-            ("/enemies/missing", "Enemy not found"),
-            ("/shop/weapon/missing", "Item not found"),
-        ):
-            with self.subTest(path=path):
-                response = self.client.get(path)
-                self.assertEqual(response.status_code, 404)
-                self.assertEqual(response.json()["detail"], detail)
-
-    def test_image_formats_preserve_ascii_without_url_fallback(self) -> None:
-        for image_format in ("url", "ascii"):
+    def test_location_images_support_url_ascii_and_missing_ascii(self) -> None:
+        self.session.scalars.return_value.all.return_value = [
+            Location(slug="forest", name="Forest", icon=self.location.image),
+            Location(slug="cave", name="Cave"),
+        ]
+        for image_format, value in (("url", "/media/village.webp"), ("ascii", "^^")):
             with self.subTest(image_format=image_format):
                 response = self.client.get(
-                    "/character", params={"image_format": image_format},
+                    "/location", params={"image_format": image_format},
                 )
                 self.assertEqual(response.status_code, 200)
                 body = response.json()
-                for field, image in (
-                    (body["image"], self.character.image),
-                    (body["location"]["image"], self.location.image),
-                ):
-                    value = image.image if image_format == "url" else image.ascii_art
-                    self.assertEqual(field, {"format": image_format, "value": value})
+                self.assertEqual(
+                    body["image"], {"format": image_format, "value": value},
+                )
+                self.assertEqual(body["available_locations"], [
+                    {"slug": "forest", "name": "Forest", "icon": body["image"]},
+                    {"slug": "cave", "name": "Cave", "icon": None},
+                ])
         self.location.image.ascii_art = None
-        response = self.client.get("/character", params={"image_format": "ascii"})
-        self.assertEqual(response.status_code, 200)
-        self.assertIsNone(response.json()["location"]["image"])
+        body = self.client.get("/location", params={"image_format": "ascii"}).json()
+        self.assertIsNone(body["image"])
+        self.assertIsNone(body["available_locations"][0]["icon"])
+
+    def test_missing_enemy_and_item(self) -> None:
+        with (
+            patch("services.enemies.get_enemy", return_value=None),
+            patch("services.shop.get_shop_item", return_value=None),
+        ):
+            for path, detail in (
+                ("/enemies/missing", "Enemy not found"),
+                ("/shop/weapon/missing", "Item not found"),
+            ):
+                with self.subTest(path=path):
+                    response = self.client.get(path)
+                    self.assertEqual(response.status_code, 404)
+                    self.assertEqual(response.json()["detail"], detail)

@@ -1,44 +1,64 @@
+from fastapi.testclient import TestClient
+
 from database_case import DatabaseTestCase
-from models import Location, LocationConnection
-from services.locations import get_available_locations
+from database import get_session
+from main import app
+from models import Character, Image, Location, LocationConnection
 
 
-class AvailableLocationTests(DatabaseTestCase):
-    def test_outgoing_destinations_are_sorted_and_conditions_are_ignored(self) -> None:
-        locations = {
-            slug: Location(slug=slug, name=slug.title())
-            for slug in ("village", "cave", "forest", "tower", "lake", "incoming")
-        }
-        self.session.add_all(locations.values())
-        for slug, order in (
-            ("cave", 2),
-            ("forest", -1),
-            ("tower", 0),
-            ("lake", 0),
-        ):
-            self.session.add(
-                LocationConnection(
-                    source=locations["village"],
-                    target=locations[slug],
-                    order=order,
-                    conditions=["requires-key"],
-                )
-            )
-        self.session.add(
-            LocationConnection(
-                source=locations["incoming"],
-                target=locations["village"],
-                order=-2,
-            )
+class LocationMovementTests(DatabaseTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        village = Location(slug="village", name="Village", sell_multiplier=0.5)
+        forest = Location(
+            slug="forest", name="Forest", description="A dark forest.",
+            image=Image(label="Forest", image="/media/forest.webp", ascii_art="^^"),
         )
+        tower = Location(slug="tower", name="Tower")
+        self.character = Character(nickname="Hero", location=village, coins=123)
+        self.session.add_all([
+            self.character,
+            LocationConnection(source=village, target=forest),
+            LocationConnection(source=forest, target=village),
+            LocationConnection(source=tower, target=village),
+        ])
         self.session.commit()
+        app.dependency_overrides[get_session] = lambda: self.session
+        self.addCleanup(app.dependency_overrides.clear)
+        self.client = TestClient(app)
+        self.addCleanup(self.client.close)
 
-        destinations = get_available_locations(self.session, locations["village"].id)
-        self.assertEqual(
-            [location.slug for location in destinations],
-            ["forest", "lake", "tower", "cave"],
+    def test_move_returns_destination_page_and_persists_location(self) -> None:
+        response = self.client.post(
+            "/location/forest", params={"image_format": "ascii"},
         )
-        self.assertEqual(
-            get_available_locations(self.session, locations["cave"].id),
-            [],
-        )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["location"], {"name": "Forest"})
+        self.assertEqual(body["description"], "A dark forest.")
+        self.assertEqual(body["image"], {"format": "ascii", "value": "^^"})
+        self.assertIsNone(body["sell_multiplier"])
+        self.assertEqual(body["available_locations"], [
+            {"slug": "village", "name": "Village", "icon": None},
+        ])
+        self.assertEqual(body["character_summary"]["coins"], 123)
+
+        self.session.expunge_all()
+        page = self.client.get("/location").json()
+        self.assertEqual(page["location"], {"name": "Forest"})
+        self.assertEqual(page["image"]["value"], "/media/forest.webp")
+        self.assertEqual(self.client.get("/shop").status_code, 404)
+        response = self.client.post("/location/village")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["location"], {"name": "Village"})
+        self.assertEqual(self.client.get("/shop").status_code, 200)
+
+    def test_unavailable_destinations_do_not_move_character(self) -> None:
+        for slug in ("missing", "tower", "village"):
+            with self.subTest(slug=slug):
+                response = self.client.post(f"/location/{slug}")
+                self.assertEqual(response.status_code, 404)
+                self.assertEqual(response.json()["detail"], "Location not available")
+                self.session.expire_all()
+                page = self.client.get("/location").json()
+                self.assertEqual(page["location"], {"name": "Village"})

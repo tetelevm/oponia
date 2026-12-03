@@ -19,8 +19,8 @@ from schemas.responses import (
 )
 from services import shop
 
-from .context import get_page_context
-from .images import get_image_representation
+from .tools.context import get_page_context
+from .tools.images import get_image_representation
 
 router = APIRouter(tags=["shop"])
 

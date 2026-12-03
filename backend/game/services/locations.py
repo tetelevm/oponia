@@ -4,11 +4,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from database import with_commit
+from exceptions import ActionUnavailableError
 from models import Character, Location, LocationConnection
-
-
-class LocationUnavailableError(Exception):
-    """The character cannot travel to the requested location."""
 
 
 def get_current_location(
@@ -55,7 +52,7 @@ def move_character(
         .execution_options(populate_existing=True)
     )
     if character is None:
-        raise LocationUnavailableError("Location not available")
+        raise ActionUnavailableError("Location not available")
 
     destination = session.scalar(
         select(Location)
@@ -65,7 +62,7 @@ def move_character(
         .options(joinedload(Location.image))
     )
     if destination is None:
-        raise LocationUnavailableError("Location not available")
+        raise ActionUnavailableError("Location not available")
 
     character.location = destination
     return destination

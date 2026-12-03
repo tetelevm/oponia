@@ -5,13 +5,14 @@ from sqlalchemy.orm import Session
 
 from database import get_session
 from dependencies import get_current_character, get_current_location
+from exceptions import ActionUnavailableError
 from models import Character, Location
 from schemas.components import ImageFormat, LocationSummarySchema
 from schemas.responses import BaseResponseSchema, CurrentLocationSchema
 from services import locations
 
-from .context import get_page_context
-from .images import get_image_representation
+from .tools.context import get_page_context
+from .tools.images import get_image_representation
 
 router = APIRouter(tags=["locations"])
 
@@ -66,8 +67,8 @@ def move_to_location(
 ) -> CurrentLocationSchema:
     try:
         destination = locations.move_character(session, character.id, slug)
-    except locations.LocationUnavailableError as exc:
-        raise HTTPException(status_code=404, detail="Location not available") from exc
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     context = get_page_context(character=character, location=destination)
     return _location_response(session, context, destination, image_format)

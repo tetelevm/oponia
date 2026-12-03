@@ -171,6 +171,9 @@ def upgrade() -> None:
         sa.Column("level", sa.Integer(), server_default="1", nullable=False),
         sa.Column("experience", sa.BigInteger(), server_default="0", nullable=False),
         sa.Column("fame", sa.BigInteger(), server_default="0", nullable=False),
+        sa.Column(
+            "rank", sa.String(length=64), server_default="Newcomer", nullable=False
+        ),
         sa.Column("coins", sa.BigInteger(), server_default="0", nullable=False),
         sa.Column("platinum", sa.BigInteger(), server_default="0", nullable=False),
         sa.Column("coupons", sa.BigInteger(), server_default="0", nullable=False),

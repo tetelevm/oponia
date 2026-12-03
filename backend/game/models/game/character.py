@@ -42,6 +42,9 @@ class Character(StatsMixin, Base):
     level: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     experience: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     fame: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    rank: Mapped[str] = mapped_column(
+        String(64), default="Newcomer", server_default="Newcomer"
+    )
     coins: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     platinum: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     coupons: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")

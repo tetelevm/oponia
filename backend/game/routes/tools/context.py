@@ -6,7 +6,6 @@ from dependencies import get_current_character, get_current_location
 from models import Character, Location
 from schemas.components import CharacterSummarySchema, LocationSchema
 from schemas.responses import BaseResponseSchema
-from services.characters import get_character_rank
 
 
 def get_page_context(
@@ -19,7 +18,7 @@ def get_page_context(
             nickname=character.nickname,
             coins=character.coins,
             platinum=character.platinum,
-            rank=get_character_rank(character.fame),
+            rank=character.rank,
         ),
         location=LocationSchema(name=location.name),
     )

@@ -2,50 +2,50 @@
 
 ## Language
 
-- Write all project text in English, including UI text, messages, comments,
-  docstrings, and documentation. Chat replies may use the user's language.
+- Use English for all project text. Chat may use the user's language.
 
 ## Approach
 
-- Consider the project as a whole when answering questions or making changes.
-  The open file and selected text are context, not the entire task scope.
-- Think through the goal, existing code, and consequences before making changes.
-- Challenge proposals that are incorrect or unnecessarily complicated. Explain
-  the concrete issue and suggest a better approach when one is available.
-- Keep changes small and appropriate for this project. Prefer clear,
-  straightforward code and avoid abstractions without a current need.
+- Consider the whole project when answering questions or making changes.
+- Ignore editor-provided open files and selections unless the user explicitly
+  asks to use them.
+- Understand the goal, existing code, and consequences before editing.
+- Challenge incorrect or needlessly complex proposals: explain the issue and
+  suggest a better approach when available.
+- Keep changes small and code straightforward; add abstractions only as needed.
 
 ## Formatting
 
-- Keep source code and Markdown lines at most 88 characters long.
+- Limit source code and Markdown lines to 88 characters.
 
 ## Documentation
 
-- Write documentation in English, primarily for AI coding agents.
-- Keep documentation minimal, concrete, and consistent with the current code.
-- Split documentation into focused files by topic.
+- Write minimal, concrete documentation for AI coding agents, split by topic
+  and consistent with the code.
 
 ## Tests
 
-- Keep tests minimal and focused on meaningful behavior and failure cases.
-- Avoid redundant tests and tests that merely repeat the implementation.
+- Keep tests minimal: cover meaningful behavior and failures; avoid duplicates
+  and tests that mirror the implementation.
+
+## Exceptions
+
+- Reuse exceptions unless technically unsuitable. Keep shared exceptions in
+  `backend/game/exceptions.py`; new ones must be general-purpose. Do not define
+  action-specific exception classes in services or routes.
 
 ## Image imports
 
-- When asked to move images, take them from `temp/`, convert them to WebP, and
-  save them in the appropriate project directory.
-- Choose compression quality to reduce file size while preserving visual quality;
-  start at quality 85. Preserve dimensions and transparency.
-- Update affected file references. Verify the converted files, then delete the
-  corresponding originals from `temp/`.
+- When asked to move images, convert from `temp/` to WebP in the appropriate
+  project directory. Start at quality 85; reduce size while preserving visual
+  quality, dimensions, and transparency.
+- Update references and verify conversions before deleting originals from `temp/`.
 
 ## Database migrations
 
-- Create migrations only when the user explicitly requests them. Adding or
-  changing models does not authorize creating migrations.
+- Create migrations only on explicit request, including after model changes.
 
 ## Running the project
 
-- When asked to run the project, follow `docs/launch.md`.
-- If the launch instructions are empty or incomplete, explain what is missing
-  before proceeding.
+- Follow `docs/launch.md` when asked to run the project. If empty or incomplete,
+  explain what is missing before proceeding.

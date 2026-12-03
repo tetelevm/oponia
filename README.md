@@ -26,4 +26,4 @@
                    (__________)
 ```
 
-A mostly text-based RPG. More details coming later.
+A mostly text-based RPG.

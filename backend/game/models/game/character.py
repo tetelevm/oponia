@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    UniqueConstraint,
     false,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -92,6 +93,9 @@ class CharacterItem(Base):
 class CharacterQuestItem(Base):
     __tablename__ = "game_character_quest_items"
     __table_args__ = (
+        UniqueConstraint(
+            "character_id", "quest_item_id", name="uq_character_quest_items_pair"
+        ),
         CheckConstraint("quantity >= 0", name="ck_character_quest_items_quantity"),
     )
 

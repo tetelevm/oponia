@@ -336,6 +336,9 @@ def upgrade() -> None:
             ["quest_item_id"], ["game_quest_items.id"], ondelete="CASCADE"
         ),
         sa.PrimaryKeyConstraint("id"),
+        sa.UniqueConstraint(
+            "character_id", "quest_item_id", name="uq_character_quest_items_pair"
+        ),
     )
     op.create_index(
         op.f("ix_game_character_quest_items_character_id"),

@@ -31,7 +31,9 @@
       conditions: []
     - target: forest_0004
       order: 2
-      conditions: []
+      conditions:
+        level:
+          more_equal: 2
 
 - slug: village_0003
   name: Village

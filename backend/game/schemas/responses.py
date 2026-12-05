@@ -7,10 +7,13 @@ from models import ItemType
 from .components import (
     CharacterSummarySchema,
     EnemySummarySchema,
+    EquipmentItemSummarySchema,
     ImageRepresentationSchema,
     ItemSummarySchema,
     LocationSchema,
     LocationSummarySchema,
+    OwnedItemDetailsSchema,
+    SellItemSummarySchema,
     StatsSchema,
 )
 
@@ -31,6 +34,25 @@ class CurrentCharacterSchema(BaseResponseSchema):
     stats: StatsSchema
     experience: int
     image: ImageRepresentationSchema | None
+
+
+class InventoryResponseSchema(BaseResponseSchema):
+    items: list[EquipmentItemSummarySchema]
+
+
+class InventoryItemResponseSchema(OwnedItemDetailsSchema, BaseResponseSchema):
+    equipped: bool
+
+
+class SellItemsResponseSchema(BaseResponseSchema):
+    sell_multiplier: float
+    items: list[SellItemSummarySchema]
+
+
+class SellItemResponseSchema(OwnedItemDetailsSchema, BaseResponseSchema):
+    sell_multiplier: float
+    price_coins: int | None
+    price_platinum: int | None
 
 
 class EnemiesResponseSchema(BaseResponseSchema):

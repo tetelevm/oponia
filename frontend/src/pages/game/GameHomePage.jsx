@@ -15,7 +15,7 @@ export default function GameHomePage() {
   const [movingTo, setMovingTo] = useState(null);
   const [moveError, setMoveError] = useState(null);
   const moveRequest = useRef(null);
-  const hasShop = sell_multiplier > 0;
+  const hasShop = sell_multiplier != null;
 
   useEffect(() => () => moveRequest.current?.abort(), []);
 

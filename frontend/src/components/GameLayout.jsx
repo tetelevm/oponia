@@ -4,14 +4,19 @@ import AppLayout from './AppLayout.jsx';
 import NotFoundPage from '../pages/site/NotFoundPage.jsx';
 
 export default function GameLayout() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const path = pathname.replace(/\/$/, '') || '/';
   const resource = path.split('/')[1];
-  const page = path === '/' || path === '/shop/sell'
+  const page = path === '/'
     ? 'location'
-    : ['shop', 'enemies'].includes(resource) ? resource : 'character';
-  const usesPageApi = page === 'shop' || page === 'enemies';
-  const endpoint = usesPageApi ? `/api${path}` : `/api/${page}`;
+    : ['shop', 'enemies', 'equipment'].includes(resource) ? resource : 'character';
+  const usesPageApi = ['shop', 'enemies', 'equipment'].includes(page);
+  const apiPath = page === 'equipment'
+    ? path.replace('/equipment', '/inventory') : path;
+  const selectedId = path === '/shop/sell' || page === 'equipment' ? state?.id : null;
+  const endpoint = usesPageApi
+    ? `/api${apiPath}${selectedId ? `/${encodeURIComponent(selectedId)}` : ''}`
+    : `/api/${page}`;
   const [result, setResult] = useState({ endpoint: null, data: null, error: null });
   const [attempt, setAttempt] = useState(0);
   const { data, error } = result.endpoint === endpoint
@@ -50,11 +55,11 @@ export default function GameLayout() {
 
     loadPage();
     return () => controller.abort();
-  }, [endpoint, page, attempt]);
+  }, [endpoint, page, path, attempt]);
 
   function updatePage(data) {
     setResult(current => current.endpoint === endpoint
-      ? { endpoint, data, error: null }
+      ? { endpoint, data: { ...current.data, ...data }, error: null }
       : current);
   }
 

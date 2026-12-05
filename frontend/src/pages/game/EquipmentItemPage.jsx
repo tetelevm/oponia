@@ -21,7 +21,10 @@ export default function EquipmentItemPage({ item, onToggleEquipped }) {
                 </>
               )}
             </span>
-            <button type="button" onClick={() => onToggleEquipped(item.id)}>
+            <button
+              type="button"
+              onClick={() => onToggleEquipped(item.id, item.equipped)}
+            >
               {item.equipped ? 'Unequip' : 'Equip'}
             </button>
           </div>

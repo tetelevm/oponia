@@ -8,7 +8,7 @@ import shopIcon from '../../assets/icons/navigation/shop.webp';
 import bankIcon from '../../assets/icons/navigation/bank.webp';
 import sellIcon from '../../assets/icons/navigation/sell.webp';
 import { itemTypes } from '../../data/itemTypes.js';
-import { getPreviewSellItems } from '../../data/previewShop.js';
+import { getSellItems } from '../../utils/inventory.js';
 import '../../styles/shop.css';
 
 export default function ShopPage() {
@@ -44,13 +44,13 @@ export function ShopSectionPage() {
     ? ['sell', 'Sell items', sellIcon]
     : itemTypes.find(([type]) => type === itemType);
 
-  if (!section || (isSelling && slug)) {
+  if (!section || (isSelling && (slug || data.sell_multiplier == null))) {
     return <NotFoundPage />;
   }
 
   const [, title, icon] = section;
   const items = isSelling
-    ? getPreviewSellItems(data)
+    ? getSellItems(state?.id ? [data] : data.items, data.sell_multiplier)
     : data.items?.map(item => ({
       ...item,
       icon: item.icon?.value ?? icon,
@@ -85,6 +85,7 @@ export function ShopSectionPage() {
       icon={icon}
       items={items}
       selling={isSelling}
+      notice={state?.notice}
     />
   );
 }

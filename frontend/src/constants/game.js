@@ -1,5 +1,7 @@
 // Keep LEVEL_EXPERIENCE in sync with backend/game/constants/game.py.
 
+export const SELL_MULTIPLIER_PLATINUM = 0.2;
+
 // Cumulative level minimums.
 export const LEVEL_EXPERIENCE = {
   1: 0,

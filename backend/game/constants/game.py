@@ -1,4 +1,6 @@
-# Keep LEVEL_EXPERIENCE in sync with frontend/src/constants/game.js.
+# Keep in sync with frontend/src/constants/game.js
+
+SELL_MULTIPLIER_PLATINUM = 0.2
 
 # Cumulative minimums for reaching each level or rank.
 LEVEL_EXPERIENCE: dict[int, int] = {

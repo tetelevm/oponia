@@ -1,7 +1,11 @@
+from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
+
+from models import ItemType
 
 
 class CharacterSummarySchema(BaseModel):
@@ -57,3 +61,15 @@ class ItemSummarySchema(BaseModel):
     price_coins: int | None
     price_platinum: int | None
     quantity: int
+
+
+class InventoryItemSchema(ItemSummarySchema):
+    id: UUID
+    type: ItemType | Literal["quest_item"]
+    equipped: bool
+    image: ImageRepresentationSchema | None
+    description: str | None
+    stats: StatsSchema | None
+    lifetime: timedelta | None
+    durability: int | None
+    expires_at: datetime | None

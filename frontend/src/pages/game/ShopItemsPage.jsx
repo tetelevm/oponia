@@ -4,11 +4,12 @@ import Currencies from '../../components/Currencies.jsx';
 import '../../styles/shop-items.css';
 
 export default function ShopItemsPage({
-  itemType, title, icon, items, selling = false,
+  itemType, title, icon, items, selling = false, notice,
 }) {
   return (
     <section className="page">
       <PageHeader title={title} icon={icon} backTo="/shop" />
+      {notice && <p role="status">{notice}</p>}
       {items.length > 0 ? (
         <ul className="item-list">
           {items.map(item => (

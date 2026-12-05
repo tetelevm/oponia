@@ -16,15 +16,12 @@ import ResultsPage from './pages/game/ResultsPage.jsx';
 import BankPage from './pages/game/BankPage.jsx';
 import EquipmentPage, { EquipmentSectionPage } from './pages/game/EquipmentPage.jsx';
 import QuestsPage from './pages/game/QuestsPage.jsx';
-import { getPreviewInventoryItems } from './data/previewShop.js';
 
 export default function App() {
-  const [inventory, setInventory] = useState(getPreviewInventoryItems);
+  const [equippedOverrides, setEquippedOverrides] = useState({});
 
-  function toggleEquipped(id) {
-    setInventory(items => items.map(item => item.id === id
-      ? { ...item, equipped: !item.equipped }
-      : item));
+  function toggleEquipped(id, equipped) {
+    setEquippedOverrides(current => ({ ...current, [id]: !equipped }));
   }
 
   return (
@@ -57,7 +54,7 @@ export default function App() {
           path="equipment/:itemType"
           element={(
             <EquipmentSectionPage
-              inventory={inventory}
+              equippedOverrides={equippedOverrides}
               onToggleEquipped={toggleEquipped}
             />
           )}

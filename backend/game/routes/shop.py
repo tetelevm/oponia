@@ -1,19 +1,25 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_session
-from dependencies import get_current_location
-from models import ItemType, Location
+from dependencies import get_current_character, get_current_location
+from exceptions import ActionUnavailableError
+from models import Character, ItemType, Location
 from schemas.components import (
     ImageFormat,
     ItemSummarySchema,
+    SellItemSummarySchema,
     StatsSchema,
 )
+from schemas.requests import BuyItemRequestSchema
 from schemas.responses import (
     BaseResponseSchema,
     ItemResponseSchema,
+    SellItemResponseSchema,
+    SellItemsResponseSchema,
     ShopItemsResponseSchema,
     ShopResponseSchema,
 )
@@ -23,6 +29,109 @@ from .tools.context import get_page_context
 from .tools.images import get_image_representation
 
 router = APIRouter(tags=["shop"])
+
+
+@router.get(
+    "/shop/sell",
+    response_model=SellItemsResponseSchema,
+    responses={404: {"description": "Character or shop not found"}},
+)
+def read_sell_items(
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+    location: Annotated[Location, Depends(get_current_location)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
+    image_format: ImageFormat = ImageFormat.URL,
+) -> SellItemsResponseSchema:
+    if location.sell_multiplier is None:
+        raise HTTPException(status_code=404, detail="Shop not found")
+
+    return SellItemsResponseSchema(
+        **context.model_dump(), sell_multiplier=location.sell_multiplier,
+        items=[
+            SellItemSummarySchema(
+                id=item_id, type=item_type, name=name,
+                icon=get_image_representation(icon, image_format),
+                price_coins=coins, price_platinum=platinum,
+            )
+            for item_id, item_type, name, icon, coins, platinum in shop.get_sell_items(
+                session, character.id,
+            )
+        ],
+    )
+
+
+@router.get(
+    "/shop/sell/{item_id}",
+    response_model=SellItemResponseSchema,
+    responses={404: {"description": "Character, owned item or shop not found"}},
+)
+def read_sell_item(
+    item_id: UUID,
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+    location: Annotated[Location, Depends(get_current_location)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
+    image_format: ImageFormat = ImageFormat.URL,
+) -> SellItemResponseSchema:
+    if location.sell_multiplier is None:
+        raise HTTPException(status_code=404, detail="Shop not found")
+
+    entry = shop.get_sell_item(session, character.id, item_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    item = entry.item
+    return SellItemResponseSchema(
+        **context.model_dump(), sell_multiplier=location.sell_multiplier,
+        id=entry.id, name=item.name, type=item.type,
+        image=get_image_representation(item.image, image_format),
+        description=item.description, stats=StatsSchema.model_validate(item),
+        price_coins=item.price_coins, price_platinum=item.price_platinum,
+    )
+
+
+@router.post(
+    "/shop/sell/{item_id}",
+    response_model=BaseResponseSchema,
+    responses={404: {"description": "Character, owned item or shop unavailable"}},
+)
+def sell_item(
+    item_id: UUID,
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+) -> BaseResponseSchema:
+    try:
+        character = shop.sell_item(session, character.id, item_id)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    return get_page_context(character=character, location=character.location)
+
+
+@router.post(
+    "/shop/{item_type}/{slug}",
+    response_model=BaseResponseSchema,
+    responses={
+        400: {"description": "Purchase unavailable or insufficient funds"},
+        404: {"description": "Character not found"},
+    },
+)
+def buy_item(
+    item_type: ItemType,
+    slug: str,
+    purchase: BuyItemRequestSchema,
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+) -> BaseResponseSchema:
+    try:
+        character = shop.buy_item(
+            session, character.id, item_type, slug, purchase.quantity,
+        )
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return get_page_context(character=character, location=character.location)
 
 
 @router.get(

@@ -2,13 +2,15 @@ from datetime import UTC, datetime
 from decimal import Decimal, ROUND_HALF_UP
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import Row, select
 from sqlalchemy.orm import Session, joinedload
 
 from constants.game import SELL_MULTIPLIER_PLATINUM
 from database import with_commit
 from exceptions import ActionUnavailableError
-from models import Character, CharacterItem, Item, ItemLocation, ItemType, Location
+from models import (
+    Character, CharacterItem, Image, Item, ItemLocation, ItemType, Location,
+)
 from queries import character_items
 
 
@@ -43,6 +45,34 @@ def get_shop_item(
         )
         .join(ItemLocation, ItemLocation.item_id == Item.id)
         .options(joinedload(Item.icon), joinedload(Item.image))
+    )
+    return session.scalar(statement)
+
+
+def get_sell_items(session: Session, character_id: UUID) -> list[Row]:
+    statement = (
+        character_items(character_id, active_only=True)
+        .where(Item.price_coins.is_not(None) | Item.price_platinum.is_not(None))
+        .outerjoin(Image, Image.id == Item.icon_id)
+        .with_only_columns(
+            CharacterItem.id, Item.type, Item.name, Image,
+            Item.price_coins, Item.price_platinum,
+        )
+        .order_by(Item.name, CharacterItem.id)
+    )
+    return list(session.execute(statement).all())
+
+
+def get_sell_item(
+    session: Session, character_id: UUID, item_id: UUID,
+) -> CharacterItem | None:
+    statement = (
+        character_items(character_id, active_only=True)
+        .where(
+            CharacterItem.id == item_id,
+            Item.price_coins.is_not(None) | Item.price_platinum.is_not(None),
+        )
+        .options(joinedload(CharacterItem.item).joinedload(Item.image))
     )
     return session.scalar(statement)
 

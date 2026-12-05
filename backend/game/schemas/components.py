@@ -1,4 +1,3 @@
-from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any, Literal
 from uuid import UUID
@@ -63,13 +62,26 @@ class ItemSummarySchema(BaseModel):
     quantity: int
 
 
-class InventoryItemSchema(ItemSummarySchema):
+class OwnedItemSummarySchema(BaseModel):
     id: UUID
-    type: ItemType | Literal["quest_item"]
+    name: str
+    icon: ImageRepresentationSchema | None
+
+
+class EquipmentItemSummarySchema(OwnedItemSummarySchema):
     equipped: bool
+
+
+class SellItemSummarySchema(OwnedItemSummarySchema):
+    type: ItemType
+    price_coins: int | None
+    price_platinum: int | None
+
+
+class OwnedItemDetailsSchema(BaseModel):
+    id: UUID
+    name: str
+    type: ItemType | Literal["quest_item"]
     image: ImageRepresentationSchema | None
     description: str | None
     stats: StatsSchema | None
-    lifetime: timedelta | None
-    durability: int | None
-    expires_at: datetime | None

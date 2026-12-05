@@ -13,8 +13,6 @@ export function getInventoryItems(items) {
 
 export function getSellItems(items, multiplier) {
   return getInventoryItems(items)
-    .filter(item => item.type !== 'quest_item'
-      && (item.price_coins !== null || item.price_platinum !== null))
     .map(item => ({
       ...item,
       price_coins: item.price_coins === null

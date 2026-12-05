@@ -70,5 +70,7 @@ def move_to_location(
     except ActionUnavailableError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
-    context = get_page_context(character=character, location=destination)
+    context = get_page_context(
+        character=character, location=destination, image_format=image_format,
+    )
     return _location_response(session, context, destination, image_format)

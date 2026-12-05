@@ -41,6 +41,7 @@ class LocationSummarySchema(BaseModel):
 
 class LocationSchema(BaseModel):
     name: str
+    icon: ImageRepresentationSchema | None
 
 
 class EnemySummarySchema(BaseModel):

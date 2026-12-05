@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import Currencies from './Currencies.jsx';
 import { getRankIcon } from '../data/rankIcons.js';
 import { getCharacterLevel } from '../utils/character.js';
 import levelIcon from '../assets/icons/stats/level.webp';
@@ -19,6 +18,10 @@ export default function CharacterSummary({ character }) {
         to="/character"
         title={character.nickname}
       >
+        <span className="character-stat character-level" title="Level">
+          <img src={levelIcon} alt="Level" width="20" height="20" />
+          <strong>{getCharacterLevel(character)}</strong>
+        </span>
         <span className="character-nickname">
           {rankIcon && (
             <img
@@ -31,12 +34,7 @@ export default function CharacterSummary({ character }) {
           )}
           <span>{character.nickname}</span>
         </span>
-        <span className="character-stat character-level" title="Level">
-          <img src={levelIcon} alt="Level" width="20" height="20" />
-          <strong>{getCharacterLevel(character)}</strong>
-        </span>
       </Link>
-      <Currencies coins={character.coins} platinum={character.platinum} bold />
     </div>
   );
 }

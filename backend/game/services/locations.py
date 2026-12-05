@@ -17,6 +17,7 @@ def get_current_location(
         .where(Character.id == character_id)
         .options(
             joinedload(Character.location).joinedload(Location.image),
+            joinedload(Character.location).joinedload(Location.icon),
         )
     )
 
@@ -59,7 +60,7 @@ def move_character(
         .where(Location.slug == slug)
         .join(LocationConnection, LocationConnection.target_id == Location.id)
         .where(LocationConnection.source_id == character.location_id)
-        .options(joinedload(Location.image))
+        .options(joinedload(Location.image), joinedload(Location.icon))
     )
     if destination is None:
         raise ActionUnavailableError("Location not available")

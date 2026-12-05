@@ -16,12 +16,12 @@
 }
 
 .top-bar-content {
-  display: flex;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   min-height: 44px;
   align-items: center;
-  justify-content: space-between;
   gap: 8px 12px;
-  flex-wrap: wrap;
   padding-block: 8px;
 }
 
@@ -29,10 +29,41 @@
   color: inherit;
 }
 
-.current-location {
+.location-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  overflow-wrap: anywhere;
-  text-align: right;
+  text-decoration: none;
+}
+
+.location-link img {
+  flex-shrink: 0;
+}
+
+.current-location {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-bar-currencies {
+  grid-column: 2;
+  min-width: 0;
+  text-align: center;
+}
+
+.top-bar-currencies .currencies {
+  justify-content: center;
+}
+
+.top-bar-account {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
 }
 
 .top-bar :focus-visible {
@@ -42,16 +73,12 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: calc(8px + 1rem);
-  max-width: 100%;
-  margin-left: auto;
+  flex-shrink: 0;
   text-decoration: none;
 }
 
 .brand img {
   display: block;
-  flex-shrink: 0;
-  margin-right: 1rem;
 }
 
 .page-column {
@@ -75,6 +102,20 @@
 
 @media (max-width: 480px) {
   .top-bar-content {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .location-link {
+    grid-column: 1 / -1;
+  }
+
+  .top-bar-currencies {
+    grid-column: 1;
+  }
+
+  .top-bar-account {
+    grid-column: 2;
     gap: 8px;
   }
 

@@ -36,6 +36,10 @@ class CurrentCharacterSchema(BaseResponseSchema):
     image: ImageRepresentationSchema | None
 
 
+class InventorySummaryResponseSchema(BaseResponseSchema):
+    item_counts: dict[ItemType, int]
+
+
 class InventoryResponseSchema(BaseResponseSchema):
     items: list[EquipmentItemSummarySchema]
 

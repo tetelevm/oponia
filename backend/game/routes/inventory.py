@@ -13,6 +13,7 @@ from schemas.responses import (
     BaseResponseSchema,
     InventoryItemResponseSchema,
     InventoryResponseSchema,
+    InventorySummaryResponseSchema,
 )
 from services import characters
 
@@ -24,13 +25,18 @@ router = APIRouter(tags=["inventory"])
 
 @router.get(
     "/inventory",
-    response_model=BaseResponseSchema,
+    response_model=InventorySummaryResponseSchema,
     responses={404: {"description": "Character not found"}},
 )
 def read_inventory(
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-) -> BaseResponseSchema:
-    return context
+) -> InventorySummaryResponseSchema:
+    return InventorySummaryResponseSchema(
+        **context.model_dump(),
+        item_counts=characters.get_inventory_counts(session, character.id),
+    )
 
 
 @router.get(

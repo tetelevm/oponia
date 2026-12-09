@@ -2,10 +2,11 @@ from datetime import UTC, datetime
 from decimal import Decimal, ROUND_HALF_UP
 from uuid import UUID
 
-from sqlalchemy import Row, select
+from sqlalchemy import Row, func, select
 from sqlalchemy.orm import Session, joinedload
 
 from constants.game import SELL_MULTIPLIER_PLATINUM
+from constants.inventory import ITEM_IN_INVENTORY_LIMIT
 from database import with_commit
 from exceptions import ActionUnavailableError
 from models import (
@@ -19,6 +20,7 @@ from models import (
 )
 from queries import (
     character_item,
+    character_items,
     location_items,
     locked_character,
     sellable_character_items,
@@ -166,6 +168,18 @@ def buy_item(
     item = get_shop_item(session, character.location_id, item_type, slug)
     if item.price_coins is None and item.price_platinum is None:
         raise ActionUnavailableError("Item cannot be bought")
+
+    if item_type in ITEM_IN_INVENTORY_LIMIT:
+        item_in_inventory = session.scalar(
+            character_items(character_id)
+            .where(Item.type == item_type)
+            .with_only_columns(func.count(CharacterItem.id))
+        )
+        limit = ITEM_IN_INVENTORY_LIMIT[item_type]
+        if item_in_inventory + quantity > limit:
+            raise ActionUnavailableError(
+                f"Inventory limit exceeded for {item_type.value} items."
+            )
 
     coins = (item.price_coins or 0) * quantity
     platinum = (item.price_platinum or 0) * quantity

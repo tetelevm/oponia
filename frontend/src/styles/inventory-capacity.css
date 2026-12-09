@@ -1,0 +1,16 @@
+.inventory-capacity,
+.inventory-capacity-number {
+  display: inline-flex;
+  align-items: center;
+}
+
+.inventory-capacity {
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.inventory-capacity img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}

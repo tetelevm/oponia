@@ -1,7 +1,7 @@
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import Row, literal, select, update
+from sqlalchemy import Row, func, literal, select, update
 from sqlalchemy.orm import Session, defaultload, joinedload
 
 from database import with_commit
@@ -33,6 +33,15 @@ def get_current_character(session: Session) -> Character:
     if character is None:
         raise ActionUnavailableError("Character not found")
     return character
+
+
+def get_inventory_counts(session: Session, character_id: UUID) -> dict[ItemType, int]:
+    statement = (
+        character_items(character_id)
+        .with_only_columns(Item.type, func.count(CharacterItem.id))
+        .group_by(Item.type)
+    )
+    return dict(session.execute(statement).all())
 
 
 def get_inventory(

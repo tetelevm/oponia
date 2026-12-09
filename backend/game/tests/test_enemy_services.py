@@ -8,13 +8,18 @@ class AvailableEnemyTests(DatabaseTestCase):
         forest = Location(slug="forest", name="Forest")
         cave = Location(slug="cave", name="Cave")
         for slug, order, location in (
-            ("wolf", 2, forest), ("bear", -1, forest),
-            ("spider", 2, forest), ("dragon", 0, cave),
+            ("wolf", 2, forest),
+            ("bear", -1, forest),
+            ("spider", 2, forest),
+            ("dragon", 0, cave),
         ):
-            self.session.add(EnemyLocation(
-                enemy=Enemy(slug=slug, name=slug.title()),
-                location=location, order=order,
-            ))
+            self.session.add(
+                EnemyLocation(
+                    enemy=Enemy(slug=slug, name=slug.title()),
+                    location=location,
+                    order=order,
+                )
+            )
         self.session.flush()
         enemies = get_available_enemies(self.session, forest.id)
         self.assertEqual([enemy.slug for enemy in enemies], ["bear", "spider", "wolf"])

@@ -66,8 +66,9 @@ class FixtureTests(DatabaseTestCase):
                 if existing:
                     self.loader.load()
                 images = dict(self.session.execute(select(Image.id, Image.image)).all())
-                files = {path: path.read_bytes()
-                         for path in self.media.glob("uploads/*")}
+                files = {
+                    path: path.read_bytes() for path in self.media.glob("uploads/*")
+                }
                 self.session.rollback()
                 if existing:
                     shutil.copyfile(
@@ -76,16 +77,19 @@ class FixtureTests(DatabaseTestCase):
                     )
                 path = self.source / "enemies.yaml"
                 original = path.read_text()
-                path.write_text(original.replace("location: road_0002",
-                                                 "location: missing"))
+                path.write_text(
+                    original.replace("location: road_0002", "location: missing")
+                )
                 with self.assertRaises(KeyError):
                     self.loader.load()
                 self.assertEqual(
                     dict(self.session.execute(select(Image.id, Image.image)).all()),
                     images,
                 )
-                self.assertEqual({path: path.read_bytes()
-                                  for path in self.media.glob("uploads/*")}, files)
+                self.assertEqual(
+                    {path: path.read_bytes() for path in self.media.glob("uploads/*")},
+                    files,
+                )
                 if not existing:
                     self.assertIsNone(self.session.scalar(select(Location)))
                 self.session.rollback()
@@ -95,19 +99,24 @@ class FixtureTests(DatabaseTestCase):
         self.loader.load()
         image = self.session.scalar(select(Image).where(Image.label == "Sword"))
         shared_url = image.image
-        self.session.add_all([
-            Image(label="Unrelated", image=shared_url),
-            Location(slug="other", name="Other"),
-        ])
+        self.session.add_all(
+            [
+                Image(label="Unrelated", image=shared_url),
+                Location(slug="other", name="Other"),
+            ]
+        )
         self.session.commit()
 
         self.loader.remove()
         self.assertEqual(list(self.session.scalars(select(Image.label))), ["Unrelated"])
         self.assertEqual(list(self.session.scalars(select(Location.slug))), ["other"])
         self.assertIsNone(self.session.scalar(select(Character)))
-        self.assertEqual(list(self.media.glob("uploads/*")), [
-            self.media / shared_url.removeprefix("/media/"),
-        ])
+        self.assertEqual(
+            list(self.media.glob("uploads/*")),
+            [
+                self.media / shared_url.removeprefix("/media/"),
+            ],
+        )
 
     def test_occupied_location_prevents_partial_removal(self) -> None:
         self.loader.load()
@@ -118,8 +127,9 @@ class FixtureTests(DatabaseTestCase):
         with self.assertRaises(IntegrityError):
             self.loader.remove()
         self.assertEqual(set(self.media.glob("uploads/*")), files)
-        self.assertEqual(set(self.session.scalars(select(Character.nickname))),
-                         {"Traveler", "Hero"})
+        self.assertEqual(
+            set(self.session.scalars(select(Character.nickname))), {"Traveler", "Hero"}
+        )
 
     def test_remove_rejects_file_paths_outside_media(self) -> None:
         self.loader.load()

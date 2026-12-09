@@ -14,10 +14,13 @@ class ShopItemServiceTests(DatabaseTestCase):
             ("potion", ItemType.POTION, -2, village),
             ("spear", ItemType.WEAPON, 0, cave),
         ):
-            self.session.add(ItemLocation(
-                item=Item(slug=slug, name=slug.title(), type=item_type),
-                location=location, order=order,
-            ))
+            self.session.add(
+                ItemLocation(
+                    item=Item(slug=slug, name=slug.title(), type=item_type),
+                    location=location,
+                    order=order,
+                )
+            )
         self.session.flush()
         items = get_shop_items(self.session, village.id, ItemType.WEAPON)
         self.assertEqual([item.slug for item in items], ["bow", "axe", "sword"])

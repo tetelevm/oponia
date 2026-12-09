@@ -33,14 +33,18 @@ class ImageStorageTests(unittest.TestCase):
 
     def create(self, data: bytes) -> Image:
         return create_image(
-            self.session, BytesIO(data), label="Test image",
+            self.session,
+            BytesIO(data),
+            label="Test image",
             media_root=self.root,
         )
 
     def test_rejects_invalid_oversized_and_animated_files_without_saving(self) -> None:
         for data in (
-            b"<svg></svg>", image_bytes("PNG")[:40],
-            b"x" * (MAX_FILE_BYTES + 1), image_bytes("WEBP", animated=True),
+            b"<svg></svg>",
+            image_bytes("PNG")[:40],
+            b"x" * (MAX_FILE_BYTES + 1),
+            image_bytes("WEBP", animated=True),
         ):
             with self.subTest(size=len(data)):
                 with self.assertRaises(ValueError):

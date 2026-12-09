@@ -13,13 +13,26 @@ from models import Character, Enemy, Image, Item, Location
 class GameApiTests(unittest.TestCase):
     def setUp(self) -> None:
         self.location = Location(
-            id=uuid4(), slug="village", name="Village", sell_multiplier=0,
+            id=uuid4(),
+            slug="village",
+            name="Village",
+            sell_multiplier=0,
             image=Image(label="Village", image="/media/village.webp", ascii_art="^^"),
         )
         self.character = Character(
-            id=uuid4(), nickname="Hero", level=1, coins=0, platinum=0,
-            experience=0, fame=0, health=10, damage=1, armor=0,
-            special_effects={}, location=self.location,
+            id=uuid4(),
+            nickname="Hero",
+            level=1,
+            coins=0,
+            platinum=0,
+            experience=0,
+            fame=0,
+            rank="Novice",
+            health=10,
+            damage=1,
+            armor=0,
+            special_effects={},
+            location=self.location,
         )
         self.session = Mock(spec=Session)
         self.session.scalar.return_value = self.character
@@ -28,13 +41,22 @@ class GameApiTests(unittest.TestCase):
         self.addCleanup(app.dependency_overrides.clear)
         self.client = self.enterContext(TestClient(app))
 
-    def test_pages_return_shared_character_and_location_context(self) -> None:
+    def test_pages_return_stored_rank_independently_of_fame(self) -> None:
         enemy = Enemy(
-            slug="wolf", name="Wolf", health=10, damage=1, armor=0,
+            slug="wolf",
+            name="Wolf",
+            health=10,
+            damage=1,
+            armor=0,
             special_effects={},
         )
         item = Item(
-            slug="sword", name="Sword", quantity=1, health=0, damage=2, armor=0,
+            slug="sword",
+            name="Sword",
+            quantity=1,
+            health=0,
+            damage=2,
+            armor=0,
             special_effects={},
         )
         with (
@@ -42,17 +64,34 @@ class GameApiTests(unittest.TestCase):
             patch("services.shop.get_shop_item", return_value=item),
         ):
             for path in (
-                "/character", "/location", "/enemies", "/enemies/wolf",
-                "/shop", "/shop/weapon", "/shop/weapon/sword",
+                "/character",
+                "/location",
+                "/enemies",
+                "/enemies/wolf",
+                "/shop",
+                "/shop/weapon",
+                "/shop/weapon/sword",
             ):
                 with self.subTest(path=path):
                     response = self.client.get(path)
                     self.assertEqual(response.status_code, 200)
-                    self.assertEqual(response.json()["character_summary"], {
-                        "level": 1, "nickname": "Hero", "coins": 0,
-                        "platinum": 0, "rank": "Newcomer",
-                    })
-                    self.assertEqual(response.json()["location"], {"name": "Village"})
+                    self.assertEqual(
+                        response.json()["character_summary"],
+                        {
+                            "level": 1,
+                            "nickname": "Hero",
+                            "coins": 0,
+                            "platinum": 0,
+                            "rank": "Novice",
+                        },
+                    )
+                    self.assertEqual(
+                        response.json()["location"],
+                        {
+                            "name": "Village",
+                            "icon": None,
+                        },
+                    )
 
     def test_missing_character(self) -> None:
         self.session.scalar.return_value = None
@@ -69,6 +108,11 @@ class GameApiTests(unittest.TestCase):
                 self.assertEqual(self.client.get("/shop").status_code, status)
 
     def test_location_images_support_url_ascii_and_missing_ascii(self) -> None:
+        self.location.icon = Image(
+            label="Village icon",
+            image="/media/village-icon.webp",
+            ascii_art="V",
+        )
         self.session.scalars.return_value.all.return_value = [
             Location(slug="forest", name="Forest", icon=self.location.image),
             Location(slug="cave", name="Cave"),
@@ -76,20 +120,41 @@ class GameApiTests(unittest.TestCase):
         for image_format, value in (("url", "/media/village.webp"), ("ascii", "^^")):
             with self.subTest(image_format=image_format):
                 response = self.client.get(
-                    "/location", params={"image_format": image_format},
+                    "/location",
+                    params={"image_format": image_format},
                 )
                 self.assertEqual(response.status_code, 200)
                 body = response.json()
                 self.assertEqual(
-                    body["image"], {"format": image_format, "value": value},
+                    body["location"],
+                    {
+                        "name": "Village",
+                        "icon": {
+                            "format": image_format,
+                            "value": (
+                                "V"
+                                if image_format == "ascii"
+                                else "/media/village-icon.webp"
+                            ),
+                        },
+                    },
                 )
-                self.assertEqual(body["available_locations"], [
-                    {"slug": "forest", "name": "Forest", "icon": body["image"]},
-                    {"slug": "cave", "name": "Cave", "icon": None},
-                ])
+                self.assertEqual(
+                    body["image"],
+                    {"format": image_format, "value": value},
+                )
+                self.assertEqual(
+                    body["available_locations"],
+                    [
+                        {"slug": "forest", "name": "Forest", "icon": body["image"]},
+                        {"slug": "cave", "name": "Cave", "icon": None},
+                    ],
+                )
         self.location.image.ascii_art = None
+        self.location.icon.ascii_art = None
         body = self.client.get("/location", params={"image_format": "ascii"}).json()
         self.assertIsNone(body["image"])
+        self.assertIsNone(body["location"]["icon"])
         self.assertIsNone(body["available_locations"][0]["icon"])
 
     def test_missing_enemy_and_item(self) -> None:

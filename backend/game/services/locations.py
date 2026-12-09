@@ -12,7 +12,7 @@ from queries import connected_locations, locked_character
 def get_current_location(
     session: Session,
     character_id: UUID,
-) -> Location | None:
+) -> Location:
     statement = (
         select(Character)
         .where(Character.id == character_id)
@@ -24,7 +24,7 @@ def get_current_location(
 
     character = session.scalar(statement)
     if character is None:
-        return None
+        raise ActionUnavailableError("Character not found")
 
     return character.location
 

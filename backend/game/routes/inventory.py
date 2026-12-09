@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from database import get_session
 from dependencies import get_current_character
+from exceptions import ActionUnavailableError
 from models import Character, CharacterItem, ItemType
 from schemas.components import EquipmentItemSummarySchema, ImageFormat, StatsSchema
 from schemas.responses import (
@@ -75,9 +76,10 @@ def read_inventory_item(
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> InventoryItemResponseSchema:
-    entry = characters.get_inventory_item(session, character.id, item_type, item_id)
-    if entry is None:
-        raise HTTPException(status_code=404, detail="Item not found")
+    try:
+        entry = characters.get_inventory_item(session, character.id, item_type, item_id)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     regular = isinstance(entry, CharacterItem)
     item = entry.item if regular else entry.quest_item
@@ -106,9 +108,10 @@ def equip_item(
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> InventoryItemResponseSchema:
-    entry = characters.equip_inventory_item(session, character.id, item_id)
-    if entry is None:
-        raise HTTPException(status_code=404, detail="Item not found")
+    try:
+        entry = characters.equip_inventory_item(session, character.id, item_id)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return InventoryItemResponseSchema(
         **context.model_dump(),

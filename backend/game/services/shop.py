@@ -25,9 +25,14 @@ from queries import (
 )
 
 
-def get_shop_item_types(location: Location) -> list[ItemType] | None:
+def get_sell_multiplier(location: Location) -> float:
     if location.sell_multiplier is None:
-        return None
+        raise ActionUnavailableError("Shop not found")
+    return location.sell_multiplier
+
+
+def get_shop_item_types(location: Location) -> list[ItemType]:
+    get_sell_multiplier(location)
     return list(ItemType)
 
 
@@ -50,13 +55,16 @@ def get_shop_item(
     location_id: UUID,
     item_type: ItemType,
     slug: str,
-) -> Item | None:
+) -> Item:
     statement = (
         location_items(location_id)
         .where(Item.type == item_type, Item.slug == slug)
         .options(joinedload(Item.icon), joinedload(Item.image))
     )
-    return session.scalar(statement)
+    item = session.scalar(statement)
+    if item is None:
+        raise ActionUnavailableError("Item not found")
+    return item
 
 
 def get_sell_items(session: Session, character_id: UUID) -> list[Row]:
@@ -80,13 +88,16 @@ def get_sell_item(
     session: Session,
     character_id: UUID,
     item_id: UUID,
-) -> CharacterItem | None:
+) -> CharacterItem:
     statement = (
         sellable_character_items(character_id)
         .where(CharacterItem.id == item_id)
         .options(joinedload(CharacterItem.item).joinedload(Item.image))
     )
-    return session.scalar(statement)
+    entry = session.scalar(statement)
+    if entry is None:
+        raise ActionUnavailableError("Item not found")
+    return entry
 
 
 def _sell_price(price: int | None, multiplier: float) -> int:
@@ -153,8 +164,6 @@ def buy_item(
         raise ActionUnavailableError("Shop not found")
 
     item = get_shop_item(session, character.location_id, item_type, slug)
-    if item is None:
-        raise ActionUnavailableError("Item not found")
     if item.price_coins is None and item.price_platinum is None:
         raise ActionUnavailableError("Item cannot be bought")
 

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from database import get_session
 from dependencies import get_current_location
+from exceptions import ActionUnavailableError
 from models import Location
 from schemas.components import (
     EnemySummarySchema,
@@ -61,9 +62,10 @@ def read_enemy(
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> EnemyResponseSchema:
-    enemy = enemies.get_enemy(session, location.id, slug)
-    if enemy is None:
-        raise HTTPException(status_code=404, detail="Enemy not found")
+    try:
+        enemy = enemies.get_enemy(session, location.id, slug)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return EnemyResponseSchema(
         **context.model_dump(),

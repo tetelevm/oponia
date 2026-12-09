@@ -5,6 +5,7 @@ from sqlalchemy import Row, literal, select, update
 from sqlalchemy.orm import Session, defaultload, joinedload
 
 from database import with_commit
+from exceptions import ActionUnavailableError
 from models import (
     Character,
     CharacterItem,
@@ -24,11 +25,14 @@ from queries import (
 )
 
 
-def get_current_character(session: Session) -> Character | None:
+def get_current_character(session: Session) -> Character:
     # Temporary character selection until authentication is implemented.
-    return session.scalar(
+    character = session.scalar(
         select(Character).options(joinedload(Character.image)).limit(1)
     )
+    if character is None:
+        raise ActionUnavailableError("Character not found")
+    return character
 
 
 def get_inventory(
@@ -70,7 +74,7 @@ def get_inventory_item(
     character_id: UUID,
     item_type: ItemType | Literal["quest_item"],
     item_id: UUID,
-) -> CharacterItem | CharacterQuestItem | None:
+) -> CharacterItem | CharacterQuestItem:
     if item_type == "quest_item":
         statement = (
             character_quest_item(character_id, item_id)
@@ -87,7 +91,10 @@ def get_inventory_item(
                 defaultload(CharacterItem.item).joinedload(Item.image),
             )
         )
-    return session.scalar(statement)
+    entry = session.scalar(statement)
+    if entry is None:
+        raise ActionUnavailableError("Item not found")
+    return entry
 
 
 @with_commit
@@ -95,16 +102,16 @@ def equip_inventory_item(
     session: Session,
     character_id: UUID,
     item_id: UUID,
-) -> CharacterItem | None:
+) -> CharacterItem:
     character = session.scalar(locked_character(character_id))
     if character is None:
-        return None
+        raise ActionUnavailableError("Character not found")
 
     entry = session.scalar(
         character_item(character_id, item_id).execution_options(populate_existing=True)
     )
     if entry is None:
-        return None
+        raise ActionUnavailableError("Item not found")
 
     if entry.item.type not in EQUIPPED_ITEM_LIMITS:
         return entry

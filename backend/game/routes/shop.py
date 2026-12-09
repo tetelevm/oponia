@@ -43,12 +43,14 @@ def read_sell_items(
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> SellItemsResponseSchema:
-    if location.sell_multiplier is None:
-        raise HTTPException(status_code=404, detail="Shop not found")
+    try:
+        sell_multiplier = shop.get_sell_multiplier(location)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return SellItemsResponseSchema(
         **context.model_dump(),
-        sell_multiplier=location.sell_multiplier,
+        sell_multiplier=sell_multiplier,
         items=[
             SellItemSummarySchema(
                 id=item_id,
@@ -79,17 +81,16 @@ def read_sell_item(
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> SellItemResponseSchema:
-    if location.sell_multiplier is None:
-        raise HTTPException(status_code=404, detail="Shop not found")
-
-    entry = shop.get_sell_item(session, character.id, item_id)
-    if entry is None:
-        raise HTTPException(status_code=404, detail="Item not found")
+    try:
+        sell_multiplier = shop.get_sell_multiplier(location)
+        entry = shop.get_sell_item(session, character.id, item_id)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     item = entry.item
     return SellItemResponseSchema(
         **context.model_dump(),
-        sell_multiplier=location.sell_multiplier,
+        sell_multiplier=sell_multiplier,
         id=entry.id,
         name=item.name,
         type=item.type,
@@ -157,9 +158,10 @@ def read_shop(
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
 ) -> ShopResponseSchema:
-    item_types = shop.get_shop_item_types(location)
-    if item_types is None:
-        raise HTTPException(status_code=404, detail="Shop not found")
+    try:
+        item_types = shop.get_shop_item_types(location)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return ShopResponseSchema(
         **context.model_dump(),
@@ -179,10 +181,11 @@ def read_shop_items(
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> ShopItemsResponseSchema:
-    if shop.get_shop_item_types(location) is None:
-        raise HTTPException(status_code=404, detail="Shop not found")
-
-    items = shop.get_shop_items(session, location.id, item_type)
+    try:
+        shop.get_sell_multiplier(location)
+        items = shop.get_shop_items(session, location.id, item_type)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     return ShopItemsResponseSchema(
         **context.model_dump(),
         items=[
@@ -212,12 +215,11 @@ def read_shop_item(
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> ItemResponseSchema:
-    if shop.get_shop_item_types(location) is None:
-        raise HTTPException(status_code=404, detail="Shop not found")
-
-    item = shop.get_shop_item(session, location.id, item_type, slug)
-    if item is None:
-        raise HTTPException(status_code=404, detail="Item not found")
+    try:
+        shop.get_sell_multiplier(location)
+        item = shop.get_shop_item(session, location.id, item_type, slug)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return ItemResponseSchema(
         **context.model_dump(),

@@ -4,6 +4,7 @@ from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_session
+from exceptions import ActionUnavailableError
 from models import Character, Location
 from services import characters, locations
 
@@ -11,17 +12,17 @@ from services import characters, locations
 def get_current_character(
     session: Annotated[Session, Depends(get_session)],
 ) -> Character:
-    character = characters.get_current_character(session)
-    if character is None:
-        raise HTTPException(status_code=404, detail="Character not found")
-    return character
+    try:
+        return characters.get_current_character(session)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 def get_current_location(
     session: Annotated[Session, Depends(get_session)],
     character: Annotated[Character, Depends(get_current_character)],
 ) -> Location:
-    location = locations.get_current_location(session, character.id)
-    if location is None:
-        raise HTTPException(status_code=404, detail="Character not found")
-    return location
+    try:
+        return locations.get_current_location(session, character.id)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

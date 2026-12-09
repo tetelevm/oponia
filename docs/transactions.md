@@ -1,10 +1,9 @@
 # Service transactions
 
-Use `database.with_commit` on synchronous services owning a complete action.
-The first argument must be a `Session` named `session`. Success commits all pending
-session changes; any exception, including commit failure, rolls back and re-raises.
-The caller owns the session. Returning `None` still commits: reject actions with
-exceptions. Routes translate `ActionUnavailableError` into HTTP responses.
+Decorate complete synchronous actions with `database.with_commit`; the first
+argument must be a `Session` named `session`, owned by the caller. Success, including
+`None`, commits all pending changes; exceptions roll back and re-raise, even on
+commit failure. Reject actions with `ActionUnavailableError`; routes map it to HTTP.
 
-Keep helpers undecorated and use `session.flush()` when needed. Do not call
-decorated services from each other: an inner commit saves the outer changes too.
+Keep helpers undecorated; use `session.flush()` when needed. Do not nest decorated
+calls: inner commits save outer changes too.

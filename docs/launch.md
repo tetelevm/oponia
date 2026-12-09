@@ -1,8 +1,8 @@
 # Local development
 
-Requires Docker Engine and Docker Compose. Linux also needs the `acl` package.
-Run from the repository root; create `.env` from `.env.example` if absent and
-fill missing values. Credentials initialize new volumes only.
+Requires Docker Engine, Compose and, on Linux, `acl`. Run from the repository root.
+Copy `.env.example` to `.env` if absent and fill values; credentials initialize
+new volumes only.
 
 ```bash
 mkdir -p media/uploads
@@ -12,25 +12,22 @@ docker compose exec game alembic upgrade head
 docker compose exec game python -m scripts.fixtures load v-test
 ```
 
-Rebuild after source changes. Startup does not apply migrations.
-[Fixtures](fixtures.md) create `Traveler`; the API currently selects the first
-character without authentication. Inventory and sale listings use preview data;
-buying, selling and battles are not connected.
+Rebuild after source changes; migrations are manual. The API selects the first
+character without authentication. See [fixtures](fixtures.md) and [shop](shop.md).
+Battles are not connected.
 
-Default URLs (ports are configurable in `.env`):
+Default URLs; ports are configured in `.env` and bind to `127.0.0.1`:
 
-- Game: http://localhost:8080/; landing page: `/home`.
-- API: http://localhost:8080/api/docs.
-- [Admin](admin.md): http://localhost:8080/api/admin/.
-- RabbitMQ: http://localhost:15672, credentials from `.env`.
+- Game: http://localhost:8080/; landing page `/home`.
+- API: http://localhost:8080/api/docs; [admin](admin.md): `/api/admin/`.
+- RabbitMQ: http://localhost:15672; credentials from `.env`.
 
-Ports bind to `127.0.0.1`. Use `docker compose logs -f game fight` for logs and
-`docker compose down` to stop. Adding `--volumes` deletes database and broker data;
-[image files](media.md) remain on disk.
+Logs: `docker compose logs -f game fight`; stop: `docker compose down`.
+`down --volumes` deletes DB and broker data; [images](media.md) remain on disk.
 
 ## Frontend
 
-Requires Node.js 24 and npm. From the repository root:
+Node.js 24 and npm; from the repository root:
 
 ```bash
 cd frontend
@@ -38,19 +35,17 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open http://localhost:5173/. Vite forwards `/api` and `/media` to
-`http://127.0.0.1:8080`, which must be running.
+Open http://localhost:5173/; `/api` and `/media` proxy to the running app on port 8080.
 
 ## Tests
 
-Requires Python 3.12+ and uv. From the repository root:
+Python 3.12+ and uv; from the repository root:
 
 ```bash
 cd backend/game
-uv sync --locked
-uv run python -m unittest discover -s tests
+uv run --locked python -m unittest discover -s tests
 ```
 
-Set `TEST_DATABASE_URL=postgresql+psycopg://user:password@localhost/test_db` to
-include PostgreSQL tests; otherwise they are skipped. The test user must be able
-to create schemas. Tests apply migrations in isolated schemas and drop them afterward.
+PostgreSQL tests require `TEST_DATABASE_URL` (e.g.
+`postgresql+psycopg://user:password@localhost/test_db`); otherwise they are skipped.
+The user needs schema creation rights; tests migrate and drop isolated schemas.

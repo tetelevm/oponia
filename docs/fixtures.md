@@ -1,31 +1,30 @@
 # Game fixtures
 
-After [applying migrations](launch.md), run from the repository root:
+After [migrations](launch.md), run from the repository root:
 
 ```bash
 docker compose exec game python -m scripts.fixtures load v-test
 docker compose exec game python -m scripts.fixtures remove v-test
 ```
 
-Loading matches entities by slug, characters by UUID, and images by unique label.
-IDs and omitted entity fields are preserved. Connection and placement lists are
-replaced; omitting a list clears it. Unlisted entities are preserved.
+Loading matches entities by slug, characters by UUID and images by unique label.
+IDs, omitted fields and unlisted entities survive. Connection and placement lists
+are replaced; omitted lists are cleared. `v-test` creates `Traveler`.
 
-Use `fixtures/v-test/` as the format reference. Files load in this order:
+Format reference: `fixtures/v-test/`. Load order:
 
-1. `images.yaml`: labels and paths relative to the fixture directory.
+1. `images.yaml`: paths relative to the fixture directory.
 2. `locations.yaml`: directed `outgoing_connections`, targets by slug.
 3. `enemies.yaml`: `location_links`, locations by slug.
 4. `items/*.yaml`: enum types, `lifetime` in seconds, `location_links`.
-5. Optional `characters.yaml`: stable UUID `id` and `location` slug.
+5. Optional `characters.yaml`: stable UUID `id`, `location` slug.
 
-Entity `image` and `icon` fields reference image filename stems. Each image directory
-needs `ascii.json`: stems map to ASCII rows, preserving spaces. Dimensions are
-80 x 20 for locations, 25 x 10 for enemies, 8 x 4 for items; `[]` clears ASCII art.
-Link `conditions` are not evaluated. Quest items are not imported.
+`image`/`icon` reference filename stems. Each image directory needs `ascii.json`,
+mapping stems to ASCII rows with spaces preserved: locations 80 x 20, enemies
+25 x 10, items 8 x 4; `[]` clears art. Link conditions are not evaluated;
+quest items are not imported.
 
-Each command uses one database transaction. Failed loads remove new files and
-preserve existing ones. Replaced files are deleted after commit if unreferenced.
-Removal deletes matching records and unreferenced files, preserving other data;
-an occupied location blocks removal. File deletion failures after commit leave
-DB changes saved. See [media.md](media.md) for storage.
+Each command is one transaction. Failed loads remove new files; replacements
+are deleted after commit if unreferenced. Removal preserves unrelated records
+and shared files; occupied locations block it. File deletion failures after commit
+leave DB changes saved. See [storage](media.md).

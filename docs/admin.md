@@ -1,16 +1,11 @@
 # Game admin
 
-SQLAdmin is at `http://localhost:8080/api/admin/`. Configure in `.env`, then
-recreate the game container:
+SQLAdmin: `/api/admin/`. Set `.env` values and recreate the game container:
+`ADMIN_USERNAME` defaults to `admin`; empty `ADMIN_PASSWORD` disables admin.
+With a password, set `ADMIN_SECRET_KEY` (`openssl rand -hex 32`).
 
-- `ADMIN_USERNAME`: defaults to `admin`.
-- `ADMIN_PASSWORD`: empty disables the admin.
-- `ADMIN_SECRET_KEY`: required with a password; generate with `openssl rand -hex 32`.
+Login is separate from game authentication. Edits do not recalculate stats or
+expiration. Lifetimes accept `1 day`; timestamps use UTC. Conditions are not evaluated.
 
-Admin login is separate from game authentication. Edits write stored values
-without recalculating stats or expiration. Item lifetimes accept `1 day`;
-expiration timestamps use UTC. Conditions are stored but not evaluated.
-
-Images accept `/media/...` URLs or JPEG/PNG/WebP uploads. Uploads become WebP at
-quality 85; editing without a new upload preserves the URL. See [media.md](media.md)
-for storage and cleanup behavior.
+Images accept `/media/...` URLs or [uploads](media.md). Editing without a new
+upload preserves the URL.

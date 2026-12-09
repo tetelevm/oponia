@@ -8,6 +8,7 @@ from .components import (
     CharacterSummarySchema,
     EnemySummarySchema,
     EquipmentItemSummarySchema,
+    EquippedItemSummarySchema,
     ImageRepresentationSchema,
     ItemSummarySchema,
     LocationSchema,
@@ -34,6 +35,7 @@ class CurrentCharacterSchema(BaseResponseSchema):
     stats: StatsSchema
     experience: int
     image: ImageRepresentationSchema | None
+    equipped_items: list[EquippedItemSummarySchema]
 
 
 class InventorySummaryResponseSchema(BaseResponseSchema):

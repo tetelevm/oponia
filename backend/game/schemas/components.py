@@ -72,6 +72,12 @@ class EquipmentItemSummarySchema(OwnedItemSummarySchema):
     equipped: bool
 
 
+class EquippedItemSummarySchema(BaseModel):
+    id: UUID
+    type: ItemType
+    name: str
+
+
 class SellItemSummarySchema(OwnedItemSummarySchema):
     type: ItemType
     price_coins: int | None

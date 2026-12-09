@@ -9,9 +9,7 @@
   health: 123
   damage: 67
   armor: 23
-  special_effects:
-    piercing: 14
-    penetration: 27
+  special_effects: {}
   coins: 123456
   platinum: 3
   coupons: 0

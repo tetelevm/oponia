@@ -117,3 +117,6 @@ FAME_PER_LEVEL: dict[int, int] = {
     30: 100,
     31: 300,  # Warrior
 }
+
+MIN_HEALTH = 5
+MIN_DAMAGE = 1

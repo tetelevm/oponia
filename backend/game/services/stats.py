@@ -1,0 +1,27 @@
+from sqlalchemy.orm import Session
+
+from models import Character, CharacterItem, Item, ItemType
+from constants.game import MIN_HEALTH, MIN_DAMAGE
+from queries import character_items
+from schemas.components import StatsSchema
+
+
+def calculate_character_stats(session: Session, character: Character) -> StatsSchema:
+    statement = (
+        character_items(character.id)
+        .where(CharacterItem.equipped.is_(True) | (Item.type == ItemType.ENHANCEMENT))
+        .with_only_columns(Item)
+    )
+    stats = StatsSchema.model_validate(character)
+
+    for item in session.scalars(statement).all():
+        stats.health += item.health
+        stats.damage += item.damage
+        stats.armor += item.armor
+        for key, value in item.special_effects.items():
+            stats.special_effects[key] = stats.special_effects.get(key, 0) + value
+
+    stats.health = max(MIN_HEALTH, stats.health)
+    stats.damage = max(MIN_DAMAGE, stats.damage)
+
+    return stats

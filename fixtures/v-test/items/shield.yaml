@@ -25,7 +25,8 @@
   health: 0
   damage: 1
   armor: 0
-  special_effects: {}
+  special_effects:
+    bleeding: 1
   price_coins: 15
   price_platinum: null
   quantity: 1

@@ -2,7 +2,7 @@ from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import Row, func, literal, select, update
-from sqlalchemy.orm import Session, defaultload, joinedload
+from sqlalchemy.orm import Session, contains_eager, defaultload, joinedload
 
 from database import with_commit
 from exceptions import ActionUnavailableError
@@ -33,6 +33,16 @@ def get_current_character(session: Session) -> Character:
     if character is None:
         raise ActionUnavailableError("Character not found")
     return character
+
+
+def get_equipped_items(session: Session, character_id: UUID) -> list[CharacterItem]:
+    statement = (
+        character_items(character_id)
+        .where(CharacterItem.equipped.is_(True))
+        .options(contains_eager(CharacterItem.item))
+        .order_by(Item.type, CharacterItem.id)
+    )
+    return list(session.scalars(statement).all())
 
 
 def get_inventory_counts(session: Session, character_id: UUID) -> dict[ItemType, int]:

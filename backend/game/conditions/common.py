@@ -1,9 +1,12 @@
+from collections.abc import Callable
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import Select
+
 from constants.game import RANK_FAME
 from models import CharacterItem, CharacterQuestItem, Item, QuestItem
-from queries import QuerySet, character_items, character_quest_items
+from queries import character_items, character_quest_items
 
 from . import basic
 from . import items as item_conditions
@@ -94,7 +97,7 @@ class Location(_DomainFilter):
 
 
 class _ItemDomainFilter(_DomainFilter):
-    item_queryset: QuerySet
+    item_queryset: Callable[[UUID], Select]
     link_model: type[CharacterItem] | type[CharacterQuestItem]
     item_model: type[Item] | type[QuestItem]
 

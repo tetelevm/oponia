@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 from database import with_commit
 from exceptions import ActionUnavailableError
 from models import Character, Location, LocationConnection
+from queries import connected_locations, locked_character
 
 
 def get_current_location(
@@ -33,9 +34,7 @@ def get_available_locations(
     location_id: UUID,
 ) -> list[Location]:
     statement = (
-        select(Location)
-        .join(LocationConnection, LocationConnection.target_id == Location.id)
-        .where(LocationConnection.source_id == location_id)
+        connected_locations(location_id)
         .options(joinedload(Location.icon))
         .order_by(LocationConnection.order, Location.slug)
     )
@@ -46,20 +45,13 @@ def get_available_locations(
 def move_character(
     session: Session, character_id: UUID, slug: str,
 ) -> Location:
-    character = session.scalar(
-        select(Character)
-        .where(Character.id == character_id)
-        .with_for_update(of=Character)
-        .execution_options(populate_existing=True)
-    )
+    character = session.scalar(locked_character(character_id))
     if character is None:
         raise ActionUnavailableError("Location not available")
 
     destination = session.scalar(
-        select(Location)
+        connected_locations(character.location_id)
         .where(Location.slug == slug)
-        .join(LocationConnection, LocationConnection.target_id == Location.id)
-        .where(LocationConnection.source_id == character.location_id)
         .options(joinedload(Location.image), joinedload(Location.icon))
     )
     if destination is None:

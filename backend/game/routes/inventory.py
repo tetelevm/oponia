@@ -74,6 +74,7 @@ def read_inventory_item(
     entry = characters.get_inventory_item(session, character.id, item_type, item_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="Item not found")
+
     regular = isinstance(entry, CharacterItem)
     item = entry.item if regular else entry.quest_item
     return InventoryItemResponseSchema(

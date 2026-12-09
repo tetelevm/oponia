@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from collections.abc import Callable
 from typing import Any
 from uuid import UUID
 
@@ -6,7 +7,6 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from models import Character, CharacterItem, CharacterQuestItem, Item, QuestItem
-from queries import QuerySet
 
 from . import basic
 from ._base import _DomainFilter, _PrimitiveFilter
@@ -17,7 +17,7 @@ class _ItemFilter(_PrimitiveFilter):
         self,
         value: UUID,
         *,
-        queryset: QuerySet,
+        queryset: Callable[[UUID], Select],
         link_model: type[CharacterItem] | type[CharacterQuestItem],
         item_model: type[Item] | type[QuestItem],
         session: Session,
@@ -37,7 +37,7 @@ class _ItemFilter(_PrimitiveFilter):
         if self.value is None or self.session is None:
             raise ValueError("Expected a session and character ID")
 
-        return self.queryset(self.value, active_only=True).where(
+        return self.queryset(self.value).where(
             self.item_model.slug.in_(slugs),
         )
 

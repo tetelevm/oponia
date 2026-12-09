@@ -11,7 +11,9 @@ from exceptions import ActionUnavailableError
 from models import (
     Character, CharacterItem, Image, Item, ItemLocation, ItemType, Location,
 )
-from queries import character_items
+from queries import (
+    character_item, location_items, locked_character, sellable_character_items,
+)
 
 
 def get_shop_item_types(location: Location) -> list[ItemType] | None:
@@ -24,9 +26,8 @@ def get_shop_items(
     session: Session, location_id: UUID, item_type: ItemType,
 ) -> list[Item]:
     statement = (
-        select(Item)
-        .where(ItemLocation.location_id == location_id, Item.type == item_type)
-        .join(ItemLocation, ItemLocation.item_id == Item.id)
+        location_items(location_id)
+        .where(Item.type == item_type)
         .options(joinedload(Item.icon))
         .order_by(ItemLocation.order, Item.slug)
     )
@@ -37,13 +38,8 @@ def get_shop_item(
     session: Session, location_id: UUID, item_type: ItemType, slug: str,
 ) -> Item | None:
     statement = (
-        select(Item)
-        .where(
-            ItemLocation.location_id == location_id,
-            Item.type == item_type,
-            Item.slug == slug,
-        )
-        .join(ItemLocation, ItemLocation.item_id == Item.id)
+        location_items(location_id)
+        .where(Item.type == item_type, Item.slug == slug)
         .options(joinedload(Item.icon), joinedload(Item.image))
     )
     return session.scalar(statement)
@@ -51,8 +47,7 @@ def get_shop_item(
 
 def get_sell_items(session: Session, character_id: UUID) -> list[Row]:
     statement = (
-        character_items(character_id, active_only=True)
-        .where(Item.price_coins.is_not(None) | Item.price_platinum.is_not(None))
+        sellable_character_items(character_id)
         .outerjoin(Image, Image.id == Item.icon_id)
         .with_only_columns(
             CharacterItem.id, Item.type, Item.name, Image,
@@ -67,11 +62,8 @@ def get_sell_item(
     session: Session, character_id: UUID, item_id: UUID,
 ) -> CharacterItem | None:
     statement = (
-        character_items(character_id, active_only=True)
-        .where(
-            CharacterItem.id == item_id,
-            Item.price_coins.is_not(None) | Item.price_platinum.is_not(None),
-        )
+        sellable_character_items(character_id)
+        .where(CharacterItem.id == item_id)
         .options(joinedload(CharacterItem.item).joinedload(Item.image))
     )
     return session.scalar(statement)
@@ -88,19 +80,12 @@ def _sell_price(price: int | None, multiplier: float) -> int:
 def sell_item(
     session: Session, character_id: UUID, item_id: UUID,
 ) -> Character:
-    character = session.scalar(
-        select(Character)
-        .where(Character.id == character_id)
-        .with_for_update(of=Character)
-        .execution_options(populate_existing=True)
-    )
+    character = session.scalar(locked_character(character_id))
     if character is None:
         raise ActionUnavailableError("Character not found")
 
     owned_item = session.scalar(
-        character_items(character.id, active_only=True)
-        .where(CharacterItem.id == item_id)
-        .options(joinedload(CharacterItem.item))
+        character_item(character.id, item_id)
         .with_for_update(of=CharacterItem)
         .execution_options(populate_existing=True)
     )
@@ -132,12 +117,7 @@ def buy_item(
     if quantity < 1:
         raise ActionUnavailableError("Quantity must be positive")
 
-    character = session.scalar(
-        select(Character)
-        .where(Character.id == character_id)
-        .with_for_update(of=Character)
-        .execution_options(populate_existing=True)
-    )
+    character = session.scalar(locked_character(character_id))
     if character is None:
         raise ActionUnavailableError("Character not found")
 

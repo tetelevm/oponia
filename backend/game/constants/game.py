@@ -45,45 +45,38 @@ RANK_FAME: dict[str, int] = {
     "Apprentice": 60,
     "Recruit": 150,
     "Contender": 300,
-
     # warrior rank
     "Fighter": 600,
     "Warden": 1_000,
     "Warrior": 1_500,
     "Legionnaire": 2_000,
     "Veteran": 2_500,
-
     # knight rank
     "Centurion": 3_200,
     "Gladiator": 4_000,
     "Knight": 5_000,
     "Crusader": 6_666,
     "Paladin": 8_888,
-
     # master rank
     "Master": 11_111,
     "Grandmaster": 14_000,
     "Champion": 17_000,
     "Exemplar": 21_000,
     "Hero": 25_000,
-
     # legend rank
     "Vanquisher": 32_000,
     "Reaper": 40_000,
     "Ravager": 50_000,
     "Overlord": 60_000,
     "Legend": 75_000,
-
     # mythic rank
     "Mythic": 100_000,
     "Ascendant": 160_000,
     "Celestial": 240_000,
     "Titan": 333_333,
     "Demigod": 500_000,
-
     # max rank
     "Deity": 1_000_000,
-
     # unique
     "Nephilim": 1_000_001,
     "Cataclysm": 1_000_002,

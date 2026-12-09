@@ -9,10 +9,19 @@ from constants.game import SELL_MULTIPLIER_PLATINUM
 from database import with_commit
 from exceptions import ActionUnavailableError
 from models import (
-    Character, CharacterItem, Image, Item, ItemLocation, ItemType, Location,
+    Character,
+    CharacterItem,
+    Image,
+    Item,
+    ItemLocation,
+    ItemType,
+    Location,
 )
 from queries import (
-    character_item, location_items, locked_character, sellable_character_items,
+    character_item,
+    location_items,
+    locked_character,
+    sellable_character_items,
 )
 
 
@@ -23,7 +32,9 @@ def get_shop_item_types(location: Location) -> list[ItemType] | None:
 
 
 def get_shop_items(
-    session: Session, location_id: UUID, item_type: ItemType,
+    session: Session,
+    location_id: UUID,
+    item_type: ItemType,
 ) -> list[Item]:
     statement = (
         location_items(location_id)
@@ -35,7 +46,10 @@ def get_shop_items(
 
 
 def get_shop_item(
-    session: Session, location_id: UUID, item_type: ItemType, slug: str,
+    session: Session,
+    location_id: UUID,
+    item_type: ItemType,
+    slug: str,
 ) -> Item | None:
     statement = (
         location_items(location_id)
@@ -50,8 +64,12 @@ def get_sell_items(session: Session, character_id: UUID) -> list[Row]:
         sellable_character_items(character_id)
         .outerjoin(Image, Image.id == Item.icon_id)
         .with_only_columns(
-            CharacterItem.id, Item.type, Item.name, Image,
-            Item.price_coins, Item.price_platinum,
+            CharacterItem.id,
+            Item.type,
+            Item.name,
+            Image,
+            Item.price_coins,
+            Item.price_platinum,
         )
         .order_by(Item.name, CharacterItem.id)
     )
@@ -59,7 +77,9 @@ def get_sell_items(session: Session, character_id: UUID) -> list[Row]:
 
 
 def get_sell_item(
-    session: Session, character_id: UUID, item_id: UUID,
+    session: Session,
+    character_id: UUID,
+    item_id: UUID,
 ) -> CharacterItem | None:
     statement = (
         sellable_character_items(character_id)
@@ -78,7 +98,9 @@ def _sell_price(price: int | None, multiplier: float) -> int:
 
 @with_commit
 def sell_item(
-    session: Session, character_id: UUID, item_id: UUID,
+    session: Session,
+    character_id: UUID,
+    item_id: UUID,
 ) -> Character:
     character = session.scalar(locked_character(character_id))
     if character is None:
@@ -111,7 +133,10 @@ def sell_item(
 
 @with_commit
 def buy_item(
-    session: Session, character_id: UUID, item_type: ItemType, slug: str,
+    session: Session,
+    character_id: UUID,
+    item_type: ItemType,
+    slug: str,
     quantity: int,
 ) -> Character:
     if quantity < 1:

@@ -5,7 +5,6 @@ from models import Character
 from ._base import _DomainFilter
 from .common import Coins, Inventory, Level, Location, QuestItems, Rank
 
-
 FILTERS: dict[str, type[_DomainFilter]] = {
     "level": Level,
     "rank": Rank,
@@ -17,7 +16,9 @@ FILTERS: dict[str, type[_DomainFilter]] = {
 
 
 def check_conditions(
-    session: Session, character: Character, conditions: dict[str, object],
+    session: Session,
+    character: Character,
+    conditions: dict[str, object],
 ) -> bool:
     if not isinstance(conditions, dict):
         return False

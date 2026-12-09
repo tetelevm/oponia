@@ -41,16 +41,26 @@ class AdminAuthTests(unittest.TestCase):
             ):
                 response = client.request(method, path)
                 self.assertEqual(response.status_code, 302)
-                self.assertTrue(response.headers["location"].endswith(
-                    "/api/admin/login",
-                ))
-            response = client.post("/api/admin/login", data={
-                "username": "editor", "password": "wrong",
-            })
+                self.assertTrue(
+                    response.headers["location"].endswith(
+                        "/api/admin/login",
+                    )
+                )
+            response = client.post(
+                "/api/admin/login",
+                data={
+                    "username": "editor",
+                    "password": "wrong",
+                },
+            )
             self.assertEqual(response.status_code, 400)
-            response = client.post("/api/admin/login", data={
-                "username": "editor", "password": "test-password",
-            })
+            response = client.post(
+                "/api/admin/login",
+                data={
+                    "username": "editor",
+                    "password": "test-password",
+                },
+            )
             self.assertEqual(response.status_code, 302)
             self.assertEqual(client.get("/api/admin/").status_code, 200)
             client.get("/api/admin/logout")
@@ -67,12 +77,20 @@ class AdminImageUploadTests(unittest.TestCase):
         settings = admin_settings().model_copy(update={"media_root": self.root})
         app = FastAPI()
         setup_admin(app, self.engine, settings)
-        self.client = self.enterContext(TestClient(
-            app, root_path="/api", follow_redirects=False,
-        ))
-        self.client.post("/api/admin/login", data={
-            "username": "editor", "password": "test-password",
-        })
+        self.client = self.enterContext(
+            TestClient(
+                app,
+                root_path="/api",
+                follow_redirects=False,
+            )
+        )
+        self.client.post(
+            "/api/admin/login",
+            data={
+                "username": "editor",
+                "password": "test-password",
+            },
+        )
         data = BytesIO()
         with PillowImage.new("RGBA", (16, 8), (255, 0, 0, 128)) as image:
             image.save(data, "PNG")
@@ -80,7 +98,8 @@ class AdminImageUploadTests(unittest.TestCase):
 
     def test_upload_create_replace_and_edit_without_a_new_file(self) -> None:
         response = self.client.post(
-            "/api/admin/image/create", data={"label": "City"},
+            "/api/admin/image/create",
+            data={"label": "City"},
             files={"upload": ("city.png", self.png, "image/png")},
         )
         self.assertEqual(response.status_code, 302, response.text)
@@ -117,17 +136,22 @@ class AdminImageUploadTests(unittest.TestCase):
     def test_invalid_upload_and_failed_database_save_leave_no_files(self) -> None:
         with self.assertLogs(level="ERROR"):
             response = self.client.post(
-                "/api/admin/image/create", data={"label": "Invalid"},
+                "/api/admin/image/create",
+                data={"label": "Invalid"},
                 files={"upload": ("fake.png", b"not an image", "image/png")},
             )
         self.assertEqual(response.status_code, 400)
         self.assertFalse(self.root.exists())
 
-        with patch("admin.ModelView.insert_model", side_effect=RuntimeError(
-            "Database unavailable",
-        )), self.assertLogs(level="ERROR"):
+        with patch(
+            "admin.ModelView.insert_model",
+            side_effect=RuntimeError(
+                "Database unavailable",
+            ),
+        ), self.assertLogs(level="ERROR"):
             response = self.client.post(
-                "/api/admin/image/create", data={"label": "City"},
+                "/api/admin/image/create",
+                data={"label": "City"},
                 files={"upload": ("city.png", self.png, "image/png")},
             )
         self.assertEqual(response.status_code, 400)

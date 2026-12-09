@@ -43,7 +43,9 @@ def get_available_locations(
 
 @with_commit
 def move_character(
-    session: Session, character_id: UUID, slug: str,
+    session: Session,
+    character_id: UUID,
+    slug: str,
 ) -> Location:
     character = session.scalar(locked_character(character_id))
     if character is None:

@@ -51,9 +51,7 @@ class Item(DisplayMixin, StatsMixin, Base):
         CheckConstraint("price_platinum >= 0", name="ck_items_price_platinum"),
         CheckConstraint("quantity >= 1", name="ck_items_quantity"),
         CheckConstraint("durability >= 0", name="ck_items_durability"),
-        CheckConstraint(
-            "lifetime > INTERVAL '0 seconds'", name="ck_items_lifetime"
-        ),
+        CheckConstraint("lifetime > INTERVAL '0 seconds'", name="ck_items_lifetime"),
     )
 
     type: Mapped[ItemType] = mapped_column(

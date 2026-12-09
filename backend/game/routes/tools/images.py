@@ -3,7 +3,8 @@ from schemas.components import ImageFormat, ImageRepresentationSchema
 
 
 def get_image_representation(
-    image: Image | None, image_format: ImageFormat,
+    image: Image | None,
+    image_format: ImageFormat,
 ) -> ImageRepresentationSchema | None:
     if image is None:
         return None

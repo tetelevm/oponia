@@ -5,8 +5,15 @@ from sqlalchemy import Select, select
 from sqlalchemy.orm import contains_eager
 
 from models import (
-    Character, CharacterItem, CharacterQuestItem, Enemy, EnemyLocation,
-    Item, ItemLocation, Location, LocationConnection,
+    Character,
+    CharacterItem,
+    CharacterQuestItem,
+    Enemy,
+    EnemyLocation,
+    Item,
+    ItemLocation,
+    Location,
+    LocationConnection,
 )
 
 
@@ -44,7 +51,9 @@ def connected_locations(source_id: UUID) -> Select[tuple[Location]]:
 
 
 def character_items(
-    character_id: UUID, *, active_only: bool = True,
+    character_id: UUID,
+    *,
+    active_only: bool = True,
 ) -> Select[tuple[CharacterItem]]:
     statement = (
         select(CharacterItem)
@@ -75,7 +84,9 @@ def sellable_character_items(character_id: UUID) -> Select[tuple[CharacterItem]]
 
 
 def character_quest_items(
-    character_id: UUID, *, active_only: bool = True,
+    character_id: UUID,
+    *,
+    active_only: bool = True,
 ) -> Select[tuple[CharacterQuestItem]]:
     statement = (
         select(CharacterQuestItem)
@@ -92,7 +103,8 @@ def character_quest_items(
 
 
 def character_quest_item(
-    character_id: UUID, item_id: UUID,
+    character_id: UUID,
+    item_id: UUID,
 ) -> Select[tuple[CharacterQuestItem]]:
     return (
         character_quest_items(character_id)

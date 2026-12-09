@@ -125,7 +125,8 @@ class Quantity(_ItemFilter):
 
     def get_statement(self, requirements: dict) -> Select:
         return self.get_items(tuple(requirements)).with_only_columns(
-            self.item_model.slug, self.item_link_model.quantity,
+            self.item_model.slug,
+            self.item_link_model.quantity,
         )
 
     def execute(self, requirements: dict) -> bool:

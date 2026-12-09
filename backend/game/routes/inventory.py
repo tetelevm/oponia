@@ -48,11 +48,15 @@ def read_inventory_items(
         **context.model_dump(),
         items=[
             EquipmentItemSummarySchema(
-                id=item_id, name=name, equipped=equipped,
+                id=item_id,
+                name=name,
+                equipped=equipped,
                 icon=get_image_representation(icon, image_format),
             )
             for item_id, name, equipped, icon in characters.get_inventory(
-                session, character.id, item_type,
+                session,
+                character.id,
+                item_type,
             )
         ],
     )
@@ -78,7 +82,10 @@ def read_inventory_item(
     regular = isinstance(entry, CharacterItem)
     item = entry.item if regular else entry.quest_item
     return InventoryItemResponseSchema(
-        **context.model_dump(), id=entry.id, name=item.name, type=item_type,
+        **context.model_dump(),
+        id=entry.id,
+        name=item.name,
+        type=item_type,
         equipped=entry.equipped if regular else False,
         image=get_image_representation(item.image, image_format),
         description=item.description,
@@ -104,7 +111,10 @@ def equip_item(
         raise HTTPException(status_code=404, detail="Item not found")
 
     return InventoryItemResponseSchema(
-        **context.model_dump(), id=entry.id, name=entry.item.name, type=entry.item.type,
+        **context.model_dump(),
+        id=entry.id,
+        name=entry.item.name,
+        type=entry.item.type,
         equipped=entry.equipped,
         image=get_image_representation(entry.item.image, image_format),
         description=entry.item.description,

@@ -31,7 +31,9 @@ def _validate_image(source: BinaryIO) -> tuple[bytes, str]:
         with PillowImage.open(BytesIO(data)) as image:
             image.load()
     except (
-        UnidentifiedImageError, OSError, SyntaxError,
+        UnidentifiedImageError,
+        OSError,
+        SyntaxError,
         PillowImage.DecompressionBombError,
     ) as exc:
         raise ValueError("File must be a valid JPEG, PNG or WebP image") from exc
@@ -47,9 +49,11 @@ def convert_image_to_webp(source: BinaryIO, *, quality: int = 85) -> bytes:
     output = BytesIO()
     with PillowImage.open(BytesIO(data)) as original:
         image = ImageOps.exif_transpose(original)
-        mode = "RGBA" if (
-            "A" in image.getbands() or "transparency" in image.info
-        ) else "RGB"
+        mode = (
+            "RGBA"
+            if ("A" in image.getbands() or "transparency" in image.info)
+            else "RGB"
+        )
         image.convert(mode).save(output, "WEBP", quality=quality, method=6)
     return output.getvalue()
 

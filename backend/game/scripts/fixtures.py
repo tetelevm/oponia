@@ -11,8 +11,15 @@ import yaml
 
 from database import get_engine
 from models import (
-    Character, Enemy, EnemyLocation, Image, Item, ItemLocation, ItemType,
-    Location, LocationConnection,
+    Character,
+    Enemy,
+    EnemyLocation,
+    Image,
+    Item,
+    ItemLocation,
+    ItemType,
+    Location,
+    LocationConnection,
 )
 from services.images import create_image, save_image_file
 from settings import REPO_ROOT, get_settings
@@ -47,7 +54,10 @@ def _read_ascii(path: Path, stem: str) -> str | None:
 
 class FixtureLoader:
     def __init__(
-        self, session: Session, directory: Path, media_root: Path,
+        self,
+        session: Session,
+        directory: Path,
+        media_root: Path,
     ) -> None:
         self.session = session
         self.directory = directory.resolve()
@@ -93,7 +103,8 @@ class FixtureLoader:
         enemy_rows = _read_yaml(self.directory / "enemies.yaml")
         character_rows = self._read_characters()
         item_rows = [
-            row for path in sorted((self.directory / "items").glob("*.yaml"))
+            row
+            for path in sorted((self.directory / "items").glob("*.yaml"))
             for row in _read_yaml(path)
         ]
         with self.session.begin():
@@ -109,7 +120,10 @@ class FixtureLoader:
         return counts
 
     def _remove_records(
-        self, model: type, rows: list[dict], key_field: str = "slug",
+        self,
+        model: type,
+        rows: list[dict],
+        key_field: str = "slug",
     ) -> int:
         keys = [row[key_field] for row in rows]
         deleted = self.session.scalars(
@@ -136,9 +150,11 @@ class FixtureLoader:
         return path
 
     def _unreferenced_files(self, urls: set[str]) -> set[Path]:
-        retained = set(self.session.scalars(
-            select(Image.image).where(Image.image.in_(urls)),
-        ))
+        retained = set(
+            self.session.scalars(
+                select(Image.image).where(Image.image.in_(urls)),
+            )
+        )
         files = set()
         for url in urls - retained:
             path = self._media_file(url)
@@ -170,7 +186,11 @@ class FixtureLoader:
         return record
 
     def _sync_links(
-        self, owner, relationship: str, model: type, target_field: str,
+        self,
+        owner,
+        relationship: str,
+        model: type,
+        target_field: str,
         rows: list[dict],
     ) -> None:
         collection = getattr(owner, relationship)
@@ -221,7 +241,10 @@ class FixtureLoader:
             if image is None:
                 with source.open("rb") as file:
                     image = create_image(
-                        self.session, file, label=row["label"], ascii_art=ascii_art,
+                        self.session,
+                        file,
+                        label=row["label"],
+                        ascii_art=ascii_art,
                         media_root=self.media_root,
                     )
                 self._written_files.append(
@@ -229,12 +252,16 @@ class FixtureLoader:
                 )
             else:
                 path = self._media_file(image.image)
-                if path is None or not path.is_file() or (
-                    path.read_bytes() != source.read_bytes()
+                if (
+                    path is None
+                    or not path.is_file()
+                    or (path.read_bytes() != source.read_bytes())
                 ):
                     with source.open("rb") as file:
                         url = save_image_file(
-                            file, label=row["label"], media_root=self.media_root,
+                            file,
+                            label=row["label"],
+                            media_root=self.media_root,
                         )
                     self._written_files.append(
                         self.media_root / url.removeprefix("/media/"),
@@ -256,7 +283,11 @@ class FixtureLoader:
         self.session.flush()
         for source, links in connections:
             self._sync_links(
-                source, "outgoing_connections", LocationConnection, "target", links,
+                source,
+                "outgoing_connections",
+                LocationConnection,
+                "target",
+                links,
             )
         self.session.flush()
         return len(self._locations)
@@ -282,7 +313,11 @@ class FixtureLoader:
                     row["lifetime"] = timedelta(seconds=row["lifetime"])
                 item = self._upsert(Item, row)
                 self._sync_links(
-                    item, "location_links", ItemLocation, "location", links,
+                    item,
+                    "location_links",
+                    ItemLocation,
+                    "location",
+                    links,
                 )
                 count += 1
         self.session.flush()

@@ -64,7 +64,8 @@ class AdminAuth(AuthenticationBackend):
 class GameAdmin(Admin):
     @staticmethod
     async def _handle_form_data(
-        request: Request, obj: object | None = None,
+        request: Request,
+        obj: object | None = None,
     ) -> FormData:
         # ImageAdmin handles uploads; image URLs are ordinary text fields.
         form = await request.form()
@@ -85,7 +86,8 @@ class GameAdmin(Admin):
 class ImageForm(Form):
     label = StringField("Label", validators=[DataRequired(), Length(max=64)])
     image = StringField(
-        "Image URL", validators=[Optional()],
+        "Image URL",
+        validators=[Optional()],
         description="Enter a /media/... URL or upload a file below.",
     )
     upload = FileField(
@@ -97,7 +99,9 @@ class ImageForm(Form):
         render_kw={"accept": "image/jpeg,image/png,image/webp"},
     )
     ascii_art = TextAreaField(
-        "ASCII art", validators=[Optional()], render_kw={"rows": 12},
+        "ASCII art",
+        validators=[Optional()],
+        render_kw={"rows": 12},
     )
 
     def validate(self, extra_validators=None) -> bool:
@@ -127,13 +131,18 @@ class ImageAdmin(ModelView, model=Image):
         finally:
             upload.file.close()
         url = save_image_file(
-            BytesIO(content), label=data["label"], media_root=self.media_root,
+            BytesIO(content),
+            label=data["label"],
+            media_root=self.media_root,
         )
         data["image"] = url
         return self.media_root / url.removeprefix("/media/")
 
     async def _save_model(
-        self, request: Request, data: dict, pk: str | None = None,
+        self,
+        request: Request,
+        data: dict,
+        pk: str | None = None,
     ) -> Image:
         path = await run_in_threadpool(self._save_upload, data)
         try:
@@ -169,7 +178,10 @@ class LocationAdmin(DisplayAdmin, model=Location):
         },
     }
     form_excluded_columns = [
-        "characters", "enemy_links", "item_links", "outgoing_connections",
+        "characters",
+        "enemy_links",
+        "item_links",
+        "outgoing_connections",
     ]
 
 

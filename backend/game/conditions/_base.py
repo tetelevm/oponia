@@ -93,7 +93,9 @@ class _DomainFilter(_ComparisonFilter):
         return True
 
     def make_check(
-        self, check_type: type[_PrimitiveFilter], value: Any,
+        self,
+        check_type: type[_PrimitiveFilter],
+        value: Any,
     ) -> _PrimitiveFilter:
         return check_type(value, session=self.session, character=self.character)
 

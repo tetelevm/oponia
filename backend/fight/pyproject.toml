@@ -11,5 +11,6 @@ package = false
 
 [dependency-groups]
 dev = [
+    "black>=26.12.0",
     "ipython>=9.19.1",
 ]

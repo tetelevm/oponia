@@ -1,6 +1,5 @@
 from models.game.item import ItemType
 
-
 EQUIPPED_ITEM_LIMITS: dict[ItemType, int] = {
     ItemType.WEAPON: 1,
     ItemType.SHIELD: 1,

@@ -111,7 +111,9 @@ class _ItemDomainFilter(_DomainFilter):
         return value
 
     def make_check(
-        self, check_type: type[item_conditions._ItemFilter], value: UUID,
+        self,
+        check_type: type[item_conditions._ItemFilter],
+        value: UUID,
     ) -> item_conditions._ItemFilter:
         return check_type(
             value,

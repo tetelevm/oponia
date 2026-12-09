@@ -47,15 +47,20 @@ def read_sell_items(
         raise HTTPException(status_code=404, detail="Shop not found")
 
     return SellItemsResponseSchema(
-        **context.model_dump(), sell_multiplier=location.sell_multiplier,
+        **context.model_dump(),
+        sell_multiplier=location.sell_multiplier,
         items=[
             SellItemSummarySchema(
-                id=item_id, type=item_type, name=name,
+                id=item_id,
+                type=item_type,
+                name=name,
                 icon=get_image_representation(icon, image_format),
-                price_coins=coins, price_platinum=platinum,
+                price_coins=coins,
+                price_platinum=platinum,
             )
             for item_id, item_type, name, icon, coins, platinum in shop.get_sell_items(
-                session, character.id,
+                session,
+                character.id,
             )
         ],
     )
@@ -83,11 +88,16 @@ def read_sell_item(
 
     item = entry.item
     return SellItemResponseSchema(
-        **context.model_dump(), sell_multiplier=location.sell_multiplier,
-        id=entry.id, name=item.name, type=item.type,
+        **context.model_dump(),
+        sell_multiplier=location.sell_multiplier,
+        id=entry.id,
+        name=item.name,
+        type=item.type,
         image=get_image_representation(item.image, image_format),
-        description=item.description, stats=StatsSchema.model_validate(item),
-        price_coins=item.price_coins, price_platinum=item.price_platinum,
+        description=item.description,
+        stats=StatsSchema.model_validate(item),
+        price_coins=item.price_coins,
+        price_platinum=item.price_platinum,
     )
 
 
@@ -126,7 +136,11 @@ def buy_item(
 ) -> BaseResponseSchema:
     try:
         character = shop.buy_item(
-            session, character.id, item_type, slug, purchase.quantity,
+            session,
+            character.id,
+            item_type,
+            slug,
+            purchase.quantity,
         )
     except ActionUnavailableError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

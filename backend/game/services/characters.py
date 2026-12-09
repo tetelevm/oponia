@@ -1,7 +1,7 @@
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import Row, literal, select
+from sqlalchemy import Row, literal, select, update
 from sqlalchemy.orm import Session, defaultload, joinedload
 
 from database import with_commit
@@ -10,6 +10,7 @@ from models import (
 )
 from constants.inventory import EQUIPPED_ITEM_LIMITS
 from queries import (
+    locked_character,
     character_item, character_items, character_quest_item, character_quest_items,
 )
 
@@ -68,3 +69,45 @@ def get_inventory_item(
             )
         )
     return session.scalar(statement)
+
+
+@with_commit
+def equip_inventory_item(
+    session: Session,
+    character_id: UUID,
+    item_id: UUID,
+) -> CharacterItem | None:
+    character = session.scalar(locked_character(character_id))
+    if character is None:
+        return None
+
+    entry = session.scalar(
+        character_item(character_id, item_id)
+        .execution_options(populate_existing=True)
+    )
+    if entry is None:
+        return None
+
+    if entry.item.type not in EQUIPPED_ITEM_LIMITS:
+        return entry
+
+    if entry.equipped:
+        entry.equipped = False
+        return entry
+
+    equipped_extra_ids = (
+        character_items(character_id)
+        .where(CharacterItem.equipped.is_(True))
+        .where(Item.type == entry.item.type)
+        .order_by(CharacterItem.id)
+        .offset(EQUIPPED_ITEM_LIMITS[entry.item.type] - 1)
+        .with_only_columns(CharacterItem.id)
+    )
+    session.execute(
+        update(CharacterItem)
+        .where(CharacterItem.id.in_(equipped_extra_ids))
+        .values(equipped=False)
+    )
+    entry.equipped = True
+
+    return entry

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Route, Routes } from 'react-router';
 import AppLayout from './components/AppLayout.jsx';
 import GameLayout from './components/GameLayout.jsx';
@@ -18,12 +17,6 @@ import EquipmentPage, { EquipmentSectionPage } from './pages/game/EquipmentPage.
 import QuestsPage from './pages/game/QuestsPage.jsx';
 
 export default function App() {
-  const [equippedOverrides, setEquippedOverrides] = useState({});
-
-  function toggleEquipped(id, equipped) {
-    setEquippedOverrides(current => ({ ...current, [id]: !equipped }));
-  }
-
   return (
     <Routes>
       <Route element={<AppLayout />}>
@@ -52,12 +45,7 @@ export default function App() {
         <Route path="equipment" element={<EquipmentPage />} />
         <Route
           path="equipment/:itemType"
-          element={(
-            <EquipmentSectionPage
-              equippedOverrides={equippedOverrides}
-              onToggleEquipped={toggleEquipped}
-            />
-          )}
+          element={<EquipmentSectionPage />}
         />
         <Route path="quests" element={<QuestsPage />} />
       </Route>

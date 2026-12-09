@@ -26,7 +26,7 @@ export default function EquipmentPage() {
   );
 }
 
-export function EquipmentSectionPage({ equippedOverrides, onToggleEquipped }) {
+export function EquipmentSectionPage() {
   const data = useOutletContext();
   const { itemType } = useParams();
   const { state } = useLocation();
@@ -38,10 +38,7 @@ export function EquipmentSectionPage({ equippedOverrides, onToggleEquipped }) {
 
   const [, title, icon] = category;
   const entries = state?.id ? [data] : data.items;
-  const items = getInventoryItems(entries.map(item => ({ ...item, type: itemType })))
-    .map(item => ({
-      ...item, equipped: equippedOverrides[item.id] ?? item.equipped,
-    }));
+  const items = getInventoryItems(entries.map(item => ({ ...item, type: itemType })));
   const canEquip = !['enhancement', 'quest_item'].includes(itemType);
 
   if (state?.id) {
@@ -49,8 +46,9 @@ export function EquipmentSectionPage({ equippedOverrides, onToggleEquipped }) {
     return item
       ? (
         <EquipmentItemPage
+          key={item.id}
           item={item}
-          onToggleEquipped={canEquip ? onToggleEquipped : undefined}
+          canEquip={canEquip}
         />
       )
       : <NotFoundPage />;

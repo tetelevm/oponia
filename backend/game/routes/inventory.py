@@ -84,3 +84,29 @@ def read_inventory_item(
         description=item.description,
         stats=StatsSchema.model_validate(item) if regular else None,
     )
+
+
+@router.post(
+    "/inventory/{item_type}/{item_id}",
+    response_model=InventoryItemResponseSchema,
+    responses={404: {"description": "Character or owned item not found"}},
+)
+def equip_item(
+    item_type: ItemType,
+    item_id: UUID,
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
+    image_format: ImageFormat = ImageFormat.URL,
+) -> InventoryItemResponseSchema:
+    entry = characters.equip_inventory_item(session, character.id, item_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    return InventoryItemResponseSchema(
+        **context.model_dump(), id=entry.id, name=entry.item.name, type=entry.item.type,
+        equipped=entry.equipped,
+        image=get_image_representation(entry.item.image, image_format),
+        description=entry.item.description,
+        stats=StatsSchema.model_validate(entry.item),
+    )

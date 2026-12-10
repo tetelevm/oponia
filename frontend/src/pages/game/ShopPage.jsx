@@ -7,12 +7,14 @@ import ShopItemPage from './ShopItemPage.jsx';
 import shopIcon from '../../assets/icons/navigation/shop.webp';
 import bankIcon from '../../assets/icons/navigation/bank.webp';
 import sellIcon from '../../assets/icons/navigation/sell.webp';
+import repairIcon from '../../assets/icons/controls/repair.webp';
 import { itemTypes } from '../../data/itemTypes.js';
-import { getSellItems } from '../../utils/inventory.js';
+import { getInventoryItems, getSellItems } from '../../utils/inventory.js';
 import '../../styles/shop.css';
 
 export default function ShopPage() {
-  const { item_types } = useOutletContext();
+  const { state } = useLocation();
+  const { item_types, has_repairable_items } = useOutletContext();
   const categories = itemTypes.filter(([type]) => item_types.includes(type));
 
   return (
@@ -22,12 +24,19 @@ export default function ShopPage() {
         icon={shopIcon}
         links={[{ to: '/bank', label: 'Bank', icon: bankIcon }]}
       />
+      {state?.notice && <p role="status">{state.notice}</p>}
       <nav aria-label="Shop categories">
-        <div className="shop-selling">
+        <div className="shop-services">
           <Link className="item-category" to="/shop/sell">
             <img src={sellIcon} alt="" width="32" height="32" />
             <span>Sell items</span>
           </Link>
+          {has_repairable_items && (
+            <Link className="item-category" to="/shop/repair">
+              <img src={repairIcon} alt="" width="32" height="32" />
+              <span>Repair items</span>
+            </Link>
+          )}
         </div>
         <ItemCategories types={categories} basePath="/shop" />
       </nav>
@@ -40,24 +49,32 @@ export function ShopSectionPage() {
   const { state } = useLocation();
   const data = useOutletContext();
   const isSelling = itemType === 'sell';
-  const section = isSelling
-    ? ['sell', 'Sell items', sellIcon]
-    : itemTypes.find(([type]) => type === itemType);
+  const isRepairing = itemType === 'repair';
+  const isOwned = isSelling || isRepairing;
+  const action = isSelling ? 'sell' : isRepairing ? 'repair' : 'buy';
+  const section = [
+    ['sell', 'Sell items', sellIcon],
+    ['repair', 'Repair items', repairIcon],
+    ...itemTypes,
+  ].find(([type]) => type === itemType);
 
-  if (!section || (isSelling && (slug || data.sell_multiplier == null))) {
+  if (!section || (isOwned && slug)
+    || (isSelling && data.sell_multiplier == null)) {
     return <NotFoundPage />;
   }
 
   const [, title, icon] = section;
   const items = isSelling
     ? getSellItems(state?.id ? [data] : data.items, data.sell_multiplier)
-    : data.items?.map(item => ({
-      ...item,
-      icon: item.icon?.value ?? icon,
-    }));
+    : isRepairing
+      ? getInventoryItems(state?.id ? [data] : data.items)
+      : data.items?.map(item => ({
+        ...item,
+        icon: item.icon?.value ?? icon,
+      }));
 
-  if (isSelling ? state?.id : slug) {
-    const item = isSelling
+  if (isOwned ? state?.id : slug) {
+    const item = isOwned
       ? items.find(candidate => candidate.id === state.id)
       : {
         ...data,
@@ -73,7 +90,7 @@ export function ShopSectionPage() {
       <ShopItemPage
         item={item}
         backTo={`/shop/${itemType}`}
-        selling={isSelling}
+        action={action}
       />
     );
   }
@@ -84,7 +101,7 @@ export function ShopSectionPage() {
       title={title}
       icon={icon}
       items={items}
-      selling={isSelling}
+      action={action}
       notice={state?.notice}
     />
   );

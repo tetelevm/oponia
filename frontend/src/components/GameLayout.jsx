@@ -13,7 +13,8 @@ export default function GameLayout() {
   const usesPageApi = ['shop', 'enemies', 'equipment'].includes(page);
   const apiPath = page === 'equipment'
     ? path.replace('/equipment', '/inventory') : path;
-  const selectedId = path === '/shop/sell' || page === 'equipment' ? state?.id : null;
+  const selectedId = ['/shop/sell', '/shop/repair'].includes(path)
+    || page === 'equipment' ? state?.id : null;
   const endpoint = usesPageApi
     ? `/api${apiPath}${selectedId ? `/${encodeURIComponent(selectedId)}` : ''}`
     : `/api/${page}`;

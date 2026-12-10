@@ -1,9 +1,10 @@
 from datetime import UTC, datetime
 from decimal import Decimal, ROUND_HALF_UP
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import Row, func, select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from conditions import check_conditions
 from constants.game import SELL_MULTIPLIER_PLATINUM
@@ -24,6 +25,7 @@ from queries import (
     character_items,
     location_items,
     locked_character,
+    repairable_character_items,
     sellable_character_items,
 )
 
@@ -43,6 +45,76 @@ def get_shop_item_types(session: Session, location: Location) -> list[ItemType]:
         .order_by(Item.type)
     )
     return list(session.scalars(statement).all())
+
+
+def check_repairable_items(session: Session, character: Character) -> bool:
+    statement = repairable_character_items(character.id).exists()
+    return bool(session.scalar(select(statement)))
+
+
+def get_repair_items(session: Session, character_id: UUID) -> list[CharacterItem]:
+    statement = (
+        repairable_character_items(character_id)
+        .options(contains_eager(CharacterItem.item).joinedload(Item.icon))
+        .order_by(Item.name, CharacterItem.id)
+    )
+    return list(session.scalars(statement).all())
+
+
+def get_repair_item(
+    session: Session, character_id: UUID, item_id: UUID
+) -> CharacterItem:
+    statement = (
+        repairable_character_items(character_id)
+        .where(CharacterItem.id == item_id)
+        .options(contains_eager(CharacterItem.item).joinedload(Item.image))
+    )
+    entry = session.scalar(statement)
+    if entry is None:
+        raise ActionUnavailableError("Item not found")
+    return entry
+
+
+@with_commit
+def repair_items(
+    session: Session, character_id: UUID, item_id: UUID | Literal["all"]
+) -> Character:
+    character = session.scalar(locked_character(character_id))
+    if character is None:
+        raise ActionUnavailableError("Character not found")
+
+    multiplier = session.scalar(
+        select(Location.sell_multiplier).where(Location.id == character.location_id)
+    )
+    if multiplier is None:
+        raise ActionUnavailableError("Shop not found")
+
+    statement = repairable_character_items(character.id)
+    if item_id != "all":
+        statement = statement.where(CharacterItem.id == item_id)
+    entries = list(
+        session.scalars(
+            statement.options(contains_eager(CharacterItem.item))
+            .order_by(CharacterItem.id)
+            .with_for_update(of=CharacterItem)
+            .execution_options(populate_existing=True)
+        ).all()
+    )
+    if item_id != "all" and not entries:
+        raise ActionUnavailableError("Item not found")
+
+    coins = sum(
+        (entry.item.durability - entry.durability)
+        * ((entry.item.price_coins or 0) // 2 // entry.item.durability)
+        for entry in entries
+    )
+    if character.coins < coins:
+        raise ActionUnavailableError("Insufficient funds")
+
+    character.coins -= coins
+    for entry in entries:
+        entry.durability = entry.item.durability
+    return character
 
 
 def get_shop_items(

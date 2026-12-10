@@ -5,7 +5,7 @@ import ShopItemActions from '../../components/ShopItemActions.jsx';
 import Stats from '../../components/Stats.jsx';
 
 export default function ShopItemPage({
-  item, backTo, selling = false,
+  item, backTo, action = 'buy',
 }) {
   return (
     <section className="page">
@@ -13,15 +13,13 @@ export default function ShopItemPage({
       <div className="panel">
         <ItemDescription item={item} />
         {item.type !== 'quest_item' && <Stats stats={item} framed />}
-        {!selling && (
-          <div className="shop-item-condition">
-            <ItemCondition item={item} labeled />
-          </div>
-        )}
+        <div className="shop-item-condition">
+          <ItemCondition item={item} labeled />
+        </div>
         <ShopItemActions
-          key={selling ? item.id : item.slug}
+          key={action === 'buy' ? item.slug : item.id}
           item={item}
-          selling={selling}
+          action={action}
         />
       </div>
     </section>

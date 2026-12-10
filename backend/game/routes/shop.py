@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,6 +11,7 @@ from models import Character, ItemType, Location
 from schemas.components import (
     ImageFormat,
     ItemSummarySchema,
+    RepairItemSummarySchema,
     SellItemSummarySchema,
     StatsSchema,
 )
@@ -18,6 +19,8 @@ from schemas.requests import BuyItemRequestSchema
 from schemas.responses import (
     BaseResponseSchema,
     ItemResponseSchema,
+    RepairItemResponseSchema,
+    RepairItemsResponseSchema,
     SellItemResponseSchema,
     SellItemsResponseSchema,
     ShopItemsResponseSchema,
@@ -29,6 +32,30 @@ from .tools.context import get_page_context
 from .tools.images import get_image_representation
 
 router = APIRouter(tags=["shop"])
+
+
+@router.get(
+    "/shop",
+    response_model=ShopResponseSchema,
+    responses={404: {"description": "Character or shop not found"}},
+)
+def read_shop(
+    session: Annotated[Session, Depends(get_session)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
+    location: Annotated[Location, Depends(get_current_location)],
+    character: Annotated[Character, Depends(get_current_character)],
+) -> ShopResponseSchema:
+    try:
+        item_types = shop.get_shop_item_types(session, location)
+        has_repairable_items = shop.check_repairable_items(session, character)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    return ShopResponseSchema(
+        **context.model_dump(),
+        item_types=item_types,
+        has_repairable_items=has_repairable_items,
+    )
 
 
 @router.get(
@@ -103,6 +130,88 @@ def read_sell_item(
     )
 
 
+@router.get(
+    "/shop/repair",
+    response_model=RepairItemsResponseSchema,
+    responses={404: {"description": "Character not found"}},
+)
+def read_repair_items(
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
+    image_format: ImageFormat = ImageFormat.URL,
+) -> RepairItemsResponseSchema:
+    return RepairItemsResponseSchema(
+        **context.model_dump(),
+        items=[
+            RepairItemSummarySchema(
+                id=entry.id,
+                type=entry.item.type,
+                name=entry.item.name,
+                icon=get_image_representation(entry.item.icon, image_format),
+                price_coins=entry.item.price_coins,
+                durability=entry.durability,
+                max_durability=entry.item.durability,
+            )
+            for entry in shop.get_repair_items(session, character.id)
+        ],
+    )
+
+
+@router.get(
+    "/shop/repair/{item_id}",
+    response_model=RepairItemResponseSchema,
+    responses={404: {"description": "Character or repairable owned item not found"}},
+)
+def read_repair_item(
+    item_id: UUID,
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
+    image_format: ImageFormat = ImageFormat.URL,
+) -> RepairItemResponseSchema:
+    try:
+        entry = shop.get_repair_item(session, character.id, item_id)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    item = entry.item
+    return RepairItemResponseSchema(
+        **context.model_dump(),
+        id=entry.id,
+        type=item.type,
+        name=item.name,
+        level=item.level,
+        image=get_image_representation(item.image, image_format),
+        description=item.description,
+        stats=StatsSchema.model_validate(item),
+        price_coins=item.price_coins,
+        durability=entry.durability,
+        max_durability=item.durability,
+    )
+
+
+@router.post(
+    "/shop/repair/{item_id}",
+    response_model=BaseResponseSchema,
+    responses={
+        400: {"description": "Repair unavailable or insufficient funds"},
+        404: {"description": "Character not found"},
+    },
+)
+def repair_item(
+    item_id: UUID | Literal["all"],
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+) -> BaseResponseSchema:
+    try:
+        character = shop.repair_items(session, character.id, item_id)
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return get_page_context(character=character, location=character.location)
+
+
 @router.post(
     "/shop/sell/{item_id}",
     response_model=BaseResponseSchema,
@@ -119,56 +228,6 @@ def sell_item(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return get_page_context(character=character, location=character.location)
-
-
-@router.post(
-    "/shop/{item_type}/{slug}",
-    response_model=BaseResponseSchema,
-    responses={
-        400: {"description": "Purchase unavailable or insufficient funds"},
-        404: {"description": "Character not found"},
-    },
-)
-def buy_item(
-    item_type: ItemType,
-    slug: str,
-    purchase: BuyItemRequestSchema,
-    session: Annotated[Session, Depends(get_session)],
-    character: Annotated[Character, Depends(get_current_character)],
-) -> BaseResponseSchema:
-    try:
-        character = shop.buy_item(
-            session,
-            character.id,
-            item_type,
-            slug,
-            purchase.quantity,
-        )
-    except ActionUnavailableError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    return get_page_context(character=character, location=character.location)
-
-
-@router.get(
-    "/shop",
-    response_model=ShopResponseSchema,
-    responses={404: {"description": "Character or shop not found"}},
-)
-def read_shop(
-    session: Annotated[Session, Depends(get_session)],
-    context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-    location: Annotated[Location, Depends(get_current_location)],
-) -> ShopResponseSchema:
-    try:
-        item_types = shop.get_shop_item_types(session, location)
-    except ActionUnavailableError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-
-    return ShopResponseSchema(
-        **context.model_dump(),
-        item_types=item_types,
-    )
 
 
 @router.get(
@@ -241,3 +300,32 @@ def read_shop_item(
         lifetime=item.lifetime,
         durability=item.durability,
     )
+
+
+@router.post(
+    "/shop/{item_type}/{slug}",
+    response_model=BaseResponseSchema,
+    responses={
+        400: {"description": "Purchase unavailable or insufficient funds"},
+        404: {"description": "Character not found"},
+    },
+)
+def buy_item(
+    item_type: ItemType,
+    slug: str,
+    purchase: BuyItemRequestSchema,
+    session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
+) -> BaseResponseSchema:
+    try:
+        character = shop.buy_item(
+            session,
+            character.id,
+            item_type,
+            slug,
+            purchase.quantity,
+        )
+    except ActionUnavailableError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return get_page_context(character=character, location=character.location)

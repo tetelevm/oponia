@@ -39,7 +39,28 @@
   border-radius: 0;
 }
 
+.item-repair button {
+  gap: 8px;
+}
+
+.item-repair button img {
+  display: block;
+  flex-shrink: 0;
+}
+
 .item-purchase-message {
-  flex-basis: 100%;
-  margin: 0;
+  margin: 12px 0 0;
+}
+
+.repair-all {
+  margin-bottom: 16px;
+  padding: 12px 24px;
+}
+
+.repair-all .item-purchase {
+  margin-top: 0;
+}
+
+.repair-all .item-purchase-price {
+  margin-left: 0;
 }

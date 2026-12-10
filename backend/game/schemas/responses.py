@@ -14,6 +14,7 @@ from .components import (
     LocationSchema,
     LocationSummarySchema,
     OwnedItemDetailsSchema,
+    RepairItemSummarySchema,
     SellItemSummarySchema,
     StatsSchema,
 )
@@ -65,6 +66,16 @@ class SellItemResponseSchema(OwnedItemDetailsSchema, BaseResponseSchema):
     price_platinum: int | None
 
 
+class RepairItemsResponseSchema(BaseResponseSchema):
+    items: list[RepairItemSummarySchema]
+
+
+class RepairItemResponseSchema(OwnedItemDetailsSchema, BaseResponseSchema):
+    price_coins: int | None
+    durability: int
+    max_durability: int
+
+
 class EnemiesResponseSchema(BaseResponseSchema):
     enemies: list[EnemySummarySchema]
 
@@ -77,6 +88,7 @@ class EnemyResponseSchema(EnemySummarySchema, BaseResponseSchema):
 
 class ShopResponseSchema(BaseResponseSchema):
     item_types: list[ItemType]
+    has_repairable_items: bool
 
 
 class ShopItemsResponseSchema(BaseResponseSchema):

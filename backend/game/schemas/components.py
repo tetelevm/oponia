@@ -84,6 +84,13 @@ class SellItemSummarySchema(OwnedItemSummarySchema):
     price_platinum: int | None
 
 
+class RepairItemSummarySchema(OwnedItemSummarySchema):
+    type: ItemType
+    price_coins: int | None
+    durability: int
+    max_durability: int
+
+
 class OwnedItemDetailsSchema(BaseModel):
     id: UUID
     name: str

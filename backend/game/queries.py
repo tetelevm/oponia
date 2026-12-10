@@ -83,6 +83,13 @@ def sellable_character_items(character_id: UUID) -> Select[tuple[CharacterItem]]
     )
 
 
+def repairable_character_items(character_id: UUID) -> Select[tuple[CharacterItem]]:
+    return character_items(character_id).where(
+        Item.durability > 0,
+        CharacterItem.durability < Item.durability,
+    )
+
+
 def character_quest_items(
     character_id: UUID,
     *,

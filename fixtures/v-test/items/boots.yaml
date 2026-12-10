@@ -14,10 +14,10 @@
   location_links:
     - location: village_0003
       order: 0
-      conditions: []
+      conditions: {}
     - location: city_0001
       order: 0
-      conditions: []
+      conditions: {}
 
 - slug: boots_0006
   name: Boots
@@ -35,4 +35,4 @@
   location_links:
     - location: city_0001
       order: 1
-      conditions: []
+      conditions: {}

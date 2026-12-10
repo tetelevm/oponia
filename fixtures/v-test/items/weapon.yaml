@@ -15,7 +15,7 @@
   location_links:
     - location: village_0003
       order: 0
-      conditions: []
+      conditions: {}
 
 - slug: knife_0002
   name: Knife
@@ -35,10 +35,10 @@
   location_links:
     - location: village_0003
       order: 1
-      conditions: []
+      conditions: {}
     - location: city_0001
       order: 1
-      conditions: []
+      conditions: {}
 
 - slug: sword_0003
   name: Sword
@@ -57,10 +57,10 @@
   location_links:
     - location: village_0003
       order: 2
-      conditions: []
+      conditions: {}
     - location: city_0001
       order: 2
-      conditions: []
+      conditions: {}
 
 - slug: steel_sword_0004
   name: Steel Sword
@@ -79,4 +79,4 @@
   location_links:
     - location: city_0001
       order: 3
-      conditions: []
+      conditions: {}

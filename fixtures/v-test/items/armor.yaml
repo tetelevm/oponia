@@ -14,10 +14,10 @@
   location_links:
     - location: city_0001
       order: 0
-      conditions: []
+      conditions: {}
     - location: village_0003
       order: 0
-      conditions: []
+      conditions: {}
 
 - slug: chainmail_0011
   name: Chainmail
@@ -35,7 +35,7 @@
   location_links:
     - location: city_0001
       order: 1
-      conditions: []
+      conditions: {}
 
 - slug: plate_armor_0012
   name: Plate Armor
@@ -53,4 +53,4 @@
   location_links:
     - location: city_0001
       order: 2
-      conditions: []
+      conditions: {}

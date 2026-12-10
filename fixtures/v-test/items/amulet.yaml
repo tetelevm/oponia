@@ -14,10 +14,10 @@
   location_links:
     - location: city_0001
       order: 0
-      conditions: []
+      conditions: {}
     - location: village_0003
       order: 0
-      conditions: []
+      conditions: {}
 
 - slug: health_amulet_0016
   name: Health Amulet
@@ -35,10 +35,10 @@
   location_links:
     - location: city_0001
       order: 1
-      conditions: []
+      conditions: {}
     - location: village_0003
       order: 1
-      conditions: []
+      conditions: {}
 
 - slug: shaman_amulet_0017
   name: Shaman's Amulet
@@ -56,4 +56,4 @@
   location_links:
     - location: city_0001
       order: 2
-      conditions: []
+      conditions: {}

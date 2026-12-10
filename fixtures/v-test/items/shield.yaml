@@ -14,7 +14,7 @@
   location_links:
     - location: city_0001
       order: 0
-      conditions: []
+      conditions: {}
 
 - slug: knife_0009
   name: Knife
@@ -33,7 +33,7 @@
   location_links:
     - location: city_0001
       order: 1
-      conditions: []
+      conditions: {}
     - location: village_0003
       order: 1
-      conditions: []
+      conditions: {}

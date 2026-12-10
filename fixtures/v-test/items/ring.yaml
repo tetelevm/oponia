@@ -14,10 +14,10 @@
   location_links:
     - location: city_0001
       order: 0
-      conditions: []
+      conditions: {}
     - location: village_0003
       order: 0
-      conditions: []
+      conditions: {}
 
 - slug: damage_ring_0019
   name: Damage Ring
@@ -35,10 +35,10 @@
   location_links:
     - location: city_0001
       order: 1
-      conditions: []
+      conditions: {}
     - location: village_0003
       order: 1
-      conditions: []
+      conditions: {}
 
 - slug: life_ring_0020
   name: Life Ring
@@ -56,4 +56,4 @@
   location_links:
     - location: city_0001
       order: 2
-      conditions: []
+      conditions: {}

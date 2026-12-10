@@ -203,7 +203,9 @@ class FixtureLoader:
                 raise ValueError(f"Duplicate {target_field} link: {target.slug}")
             desired.add(target.id)
             row.setdefault("order", 0)
-            row.setdefault("conditions", [])
+            row.setdefault("conditions", {})
+            if not isinstance(row["conditions"], dict):
+                raise ValueError("Link conditions must be a mapping")
             if target.id in existing:
                 self._update_fields(existing[target.id], row)
             else:

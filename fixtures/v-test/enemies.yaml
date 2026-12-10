@@ -10,10 +10,10 @@
   location_links:
     - location: road_0002
       order: 0
-      conditions: []
+      conditions: {}
     - location: forest_0004
       order: 0
-      conditions: []
+      conditions: {}
 
 - slug: boar_0002
   name: Boar
@@ -27,7 +27,7 @@
   location_links:
     - location: forest_0004
       order: 1
-      conditions: []
+      conditions: {}
 
 - slug: troublemaker_0003
   name: Troublemaker
@@ -41,7 +41,7 @@
   location_links:
     - location: village_0003
       order: 0
-      conditions: []
+      conditions: {}
 
 - slug: mermaid_0004
   name: Mermaid

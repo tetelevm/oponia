@@ -10,11 +10,10 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     Interval,
-    String,
     UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.ext.mutable import MutableList
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..base import Base
@@ -79,6 +78,10 @@ class ItemLocation(Base):
     __tablename__ = "game_item_locations"
     __table_args__ = (
         UniqueConstraint("item_id", "location_id", name="uq_item_locations_pair"),
+        CheckConstraint(
+            "jsonb_typeof(conditions) = 'object'",
+            name="ck_item_locations_conditions_object",
+        ),
     )
 
     order: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
@@ -88,8 +91,8 @@ class ItemLocation(Base):
     location_id: Mapped[UUID] = mapped_column(
         ForeignKey("game_locations.id", ondelete="CASCADE"), index=True
     )
-    conditions: Mapped[list[str]] = mapped_column(
-        MutableList.as_mutable(ARRAY(String(64))), default=list, server_default="{}"
+    conditions: Mapped[dict[str, object]] = mapped_column(
+        MutableDict.as_mutable(JSONB), default=dict, server_default="{}"
     )
 
     item: Mapped[Item] = relationship(back_populates="location_links")

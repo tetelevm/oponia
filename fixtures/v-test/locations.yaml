@@ -9,10 +9,10 @@
   outgoing_connections:
     - target: road_0002
       order: 0
-      conditions: []
+      conditions: {}
     - target: river_0005
       order: 1
-      conditions: []
+      conditions: {}
 
 - slug: road_0002
   name: Road
@@ -25,10 +25,10 @@
   outgoing_connections:
     - target: city_0001
       order: 0
-      conditions: []
+      conditions: {}
     - target: village_0003
       order: 1
-      conditions: []
+      conditions: {}
     - target: forest_0004
       order: 2
       conditions:
@@ -46,10 +46,10 @@
   outgoing_connections:
     - target: road_0002
       order: 0
-      conditions: []
+      conditions: {}
     - target: river_0005
       order: 1
-      conditions: []
+      conditions: {}
 
 - slug: forest_0004
   name: Forest
@@ -62,7 +62,7 @@
   outgoing_connections:
     - target: road_0002
       order: 0
-      conditions: []
+      conditions: {}
 
 - slug: river_0005
   name: River
@@ -75,4 +75,4 @@
   outgoing_connections:
     - target: village_0003
       order: 0
-      conditions: []
+      conditions: {}

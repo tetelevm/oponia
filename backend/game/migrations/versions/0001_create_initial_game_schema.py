@@ -218,11 +218,15 @@ def upgrade() -> None:
         sa.Column("location_id", sa.Uuid(), nullable=False),
         sa.Column(
             "conditions",
-            postgresql.ARRAY(sa.String(length=64)),
+            postgresql.JSONB(),
             server_default="{}",
             nullable=False,
         ),
         sa.Column("id", sa.Uuid(), nullable=False),
+        sa.CheckConstraint(
+            "jsonb_typeof(conditions) = 'object'",
+            name="ck_enemy_locations_conditions_object",
+        ),
         sa.ForeignKeyConstraint(["enemy_id"], ["game_enemies.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(
             ["location_id"], ["game_locations.id"], ondelete="CASCADE"
@@ -243,11 +247,15 @@ def upgrade() -> None:
         sa.Column("location_id", sa.Uuid(), nullable=False),
         sa.Column(
             "conditions",
-            postgresql.ARRAY(sa.String(length=64)),
+            postgresql.JSONB(),
             server_default="{}",
             nullable=False,
         ),
         sa.Column("id", sa.Uuid(), nullable=False),
+        sa.CheckConstraint(
+            "jsonb_typeof(conditions) = 'object'",
+            name="ck_item_locations_conditions_object",
+        ),
         sa.ForeignKeyConstraint(["item_id"], ["game_items.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(
             ["location_id"], ["game_locations.id"], ondelete="CASCADE"
@@ -268,11 +276,15 @@ def upgrade() -> None:
         sa.Column("target_id", sa.Uuid(), nullable=False),
         sa.Column(
             "conditions",
-            postgresql.ARRAY(sa.String(length=64)),
+            postgresql.JSONB(),
             server_default="{}",
             nullable=False,
         ),
         sa.Column("id", sa.Uuid(), nullable=False),
+        sa.CheckConstraint(
+            "jsonb_typeof(conditions) = 'object'",
+            name="ck_location_connections_conditions_object",
+        ),
         sa.ForeignKeyConstraint(
             ["source_id"], ["game_locations.id"], ondelete="CASCADE"
         ),

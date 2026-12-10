@@ -17,12 +17,12 @@
       {
         "location": "city_0001",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "village_0003",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -44,12 +44,12 @@
       {
         "location": "city_0001",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "village_0003",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -71,7 +71,7 @@
       {
         "location": "city_0001",
         "order": 2,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -93,12 +93,12 @@
       {
         "location": "city_0001",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "village_0003",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -120,7 +120,7 @@
       {
         "location": "city_0001",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -142,7 +142,7 @@
       {
         "location": "city_0001",
         "order": 2,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -164,12 +164,12 @@
       {
         "location": "village_0003",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "city_0001",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -191,7 +191,7 @@
       {
         "location": "city_0001",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -213,7 +213,7 @@
       {
         "location": "city_0001",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -235,12 +235,12 @@
       {
         "location": "village_0003",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "city_0001",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -262,12 +262,12 @@
       {
         "location": "city_0001",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "village_0003",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -289,12 +289,12 @@
       {
         "location": "city_0001",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "village_0003",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -316,12 +316,12 @@
       {
         "location": "city_0001",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "village_0003",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -343,12 +343,12 @@
       {
         "location": "city_0001",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "village_0003",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -370,7 +370,7 @@
       {
         "location": "city_0001",
         "order": 2,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -392,7 +392,7 @@
       {
         "location": "city_0001",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -414,12 +414,12 @@
       {
         "location": "city_0001",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "village_0003",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -441,7 +441,7 @@
       {
         "location": "village_0003",
         "order": 0,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -463,12 +463,12 @@
       {
         "location": "village_0003",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "city_0001",
         "order": 1,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -490,12 +490,12 @@
       {
         "location": "village_0003",
         "order": 2,
-        "conditions": []
+        "conditions": {}
       },
       {
         "location": "city_0001",
         "order": 2,
-        "conditions": []
+        "conditions": {}
       }
     ]
   },
@@ -517,7 +517,7 @@
       {
         "location": "city_0001",
         "order": 3,
-        "conditions": []
+        "conditions": {}
       }
     ]
   }

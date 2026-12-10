@@ -11,6 +11,6 @@ pixels; animations are rejected. `save_image_file` preserves bytes;
 quality 85. [Admin uploads](admin.md) use this conversion.
 
 `create_image` flushes without committing and removes its file on flush failure.
-Callers clean up later failures; [fixtures](fixtures.md) also remove unreferenced
-replacements after commit. Deleting a record alone leaves its file.
+Callers clean up later failures. Deleting a record alone leaves its file;
+[fixtures](fixtures.md) handle their own file cleanup.
 Git ignores `media/`; it survives container and volume removal. Back it up with the DB.

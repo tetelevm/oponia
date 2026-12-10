@@ -21,8 +21,9 @@ Format reference: `fixtures/v-test/`. Load order:
 
 `image`/`icon` reference filename stems. Each image directory needs `ascii.json`,
 mapping stems to ASCII rows with spaces preserved: locations 80 x 20, enemies
-25 x 10, items 8 x 4; `[]` clears art. Link conditions are not evaluated;
-quest items are not imported.
+25 x 10, items 8 x 4; `[]` clears art. Link `conditions` must be a mapping,
+defaulting to `{}`; see [conditions](conditions.md).
+Quest items are not imported.
 
 Each command is one transaction. Failed loads remove new files; replacements
 are deleted after commit if unreferenced. Removal preserves unrelated records

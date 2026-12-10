@@ -4,6 +4,7 @@
   icon: it_armor_jacket
   description: A thick leather jacket that softens glancing blows.
   type: armor
+  level: 1
   health: 5
   damage: 0
   armor: 0
@@ -25,6 +26,7 @@
   icon: it_armor_chainmail
   description: Interlocking iron rings form a flexible layer of protection.
   type: armor
+  level: 1
   health: 5
   damage: 0
   armor: 2
@@ -43,6 +45,7 @@
   icon: it_armor_platearmor
   description: Heavy steel plates offer solid protection in close combat.
   type: armor
+  level: 1
   health: 10
   damage: 0
   armor: 5

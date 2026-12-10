@@ -4,6 +4,7 @@
   icon: it_gloves_bracers
   description: Reinforced leather bracers protect your forearms from stray blows.
   type: gloves
+  level: 1
   health: 5
   damage: 0
   armor: 1

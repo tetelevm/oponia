@@ -4,6 +4,7 @@
   icon: it_potion_healthpotion
   description: A small bottle of herbal tonic with a sweet, sharp scent.
   type: potion
+  level: 1
   health: 5
   damage: 0
   armor: 0

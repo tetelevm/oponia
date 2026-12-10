@@ -8,10 +8,11 @@ import equippedIcon from '../../assets/icons/stats/equipped.webp';
 import '../../styles/equipment.css';
 
 export default function EquipmentItemPage({ item, canEquip }) {
-  const { updatePage } = useOutletContext();
+  const { updatePage, character_summary: character } = useOutletContext();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
-  const equipBlocked = !item.equipped && item.durability === 0;
+  const equipBlocked = !item.equipped
+    && (item.durability === 0 || character.level < item.level);
   const request = useRef(null);
   useEffect(() => () => request.current?.abort(), []);
 

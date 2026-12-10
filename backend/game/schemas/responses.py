@@ -84,6 +84,8 @@ class ShopItemsResponseSchema(BaseResponseSchema):
 
 
 class ItemResponseSchema(ItemSummarySchema, BaseResponseSchema):
+    level: int
+    can_buy: bool
     image: ImageRepresentationSchema | None
     description: str | None
     stats: StatsSchema

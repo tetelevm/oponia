@@ -4,6 +4,7 @@
   icon: it_boots_bastshoes
   description: Simple shoes woven from bark for everyday travel.
   type: boots
+  level: 1
   health: 2
   damage: 0
   armor: 0
@@ -25,6 +26,7 @@
   icon: it_boots_boots
   description: Sturdy leather boots made for long walks on rough roads.
   type: boots
+  level: 1
   health: 4
   damage: 0
   armor: 0

@@ -94,6 +94,7 @@ def read_sell_item(
         id=entry.id,
         name=item.name,
         type=item.type,
+        level=item.level,
         image=get_image_representation(item.image, image_format),
         description=item.description,
         stats=StatsSchema.model_validate(item),
@@ -219,7 +220,7 @@ def read_shop_item(
 ) -> ItemResponseSchema:
     try:
         shop.get_sell_multiplier(location)
-        item = shop.get_shop_item(session, character, item_type, slug)
+        item, can_buy = shop.get_shop_item(session, character, item_type, slug)
     except ActionUnavailableError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -232,6 +233,8 @@ def read_shop_item(
         price_platinum=item.price_platinum,
         quantity=item.quantity,
         image=get_image_representation(item.image, image_format),
+        level=item.level,
+        can_buy=can_buy,
         description=item.description,
         stats=StatsSchema.model_validate(item),
         lifetime=item.lifetime,

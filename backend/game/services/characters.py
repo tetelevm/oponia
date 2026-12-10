@@ -142,6 +142,11 @@ def equip_inventory_item(
     if entry.durability == 0:
         raise ActionUnavailableError("Broken items cannot be equipped")
 
+    if character.level < entry.item.level:
+        raise ActionUnavailableError(
+            f"This item requires level {entry.item.level} to equip."
+        )
+
     equipped_extra_ids = (
         character_items(character_id)
         .where(CharacterItem.equipped.is_(True))

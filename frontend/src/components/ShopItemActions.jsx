@@ -16,6 +16,7 @@ export default function ShopItemActions({ item, selling }) {
 
   const canChooseQuantity = !selling
     && (item.type === 'potion' || item.type === 'scroll');
+  const purchaseBlocked = !selling && !item.can_buy;
   const coins = item.price_coins === null
     ? null
     : Number((item.price_coins * quantity).toFixed(8));
@@ -24,7 +25,7 @@ export default function ShopItemActions({ item, selling }) {
     : Number((item.price_platinum * quantity).toFixed(8));
 
   async function transact() {
-    if (request.current) {
+    if (request.current || purchaseBlocked) {
       return;
     }
     const controller = new AbortController();
@@ -86,7 +87,7 @@ export default function ShopItemActions({ item, selling }) {
             <QuantitySelector
               value={quantity}
               onChange={setQuantity}
-              disabled={pending}
+              disabled={pending || purchaseBlocked}
             />
           </div>
         )}
@@ -94,6 +95,7 @@ export default function ShopItemActions({ item, selling }) {
           className="item-buy-button"
           type="button"
           disabled={pending
+            || purchaseBlocked
             || (item.price_coins === null && item.price_platinum === null)}
           onClick={transact}
         >

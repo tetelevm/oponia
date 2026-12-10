@@ -46,16 +46,11 @@ def get_shop_items(
 ) -> list[Item]:
     statement = (
         location_items(character.location_id)
-        .add_columns(ItemLocation.conditions)
         .where(Item.type == item_type)
         .options(joinedload(Item.icon))
         .order_by(ItemLocation.order, Item.slug)
     )
-    return [
-        item
-        for item, conditions in session.execute(statement).all()
-        if check_conditions(session, character, conditions)
-    ]
+    return list(session.scalars(statement).all())
 
 
 def get_shop_item(
@@ -63,7 +58,7 @@ def get_shop_item(
     character: Character,
     item_type: ItemType,
     slug: str,
-) -> Item:
+) -> tuple[Item, bool]:
     statement = (
         location_items(character.location_id)
         .add_columns(ItemLocation.conditions)
@@ -71,9 +66,13 @@ def get_shop_item(
         .options(joinedload(Item.icon), joinedload(Item.image))
     )
     row = session.execute(statement).one_or_none()
-    if row is None or not check_conditions(session, character, row[1]):
+    if row is None:
         raise ActionUnavailableError("Item not found")
-    return row[0]
+    item, conditions = row
+    can_buy = character.level >= item.level and check_conditions(
+        session, character, conditions
+    )
+    return item, can_buy
 
 
 def get_sell_items(session: Session, character_id: UUID) -> list[Row]:
@@ -172,8 +171,8 @@ def buy_item(
     if multiplier is None:
         raise ActionUnavailableError("Shop not found")
 
-    item = get_shop_item(session, character, item_type, slug)
-    if item.price_coins is None and item.price_platinum is None:
+    item, can_buy = get_shop_item(session, character, item_type, slug)
+    if not can_buy or (item.price_coins is None and item.price_platinum is None):
         raise ActionUnavailableError("Item cannot be bought")
 
     if item_type in ITEM_IN_INVENTORY_LIMIT:

@@ -88,6 +88,7 @@ class OwnedItemDetailsSchema(BaseModel):
     id: UUID
     name: str
     type: ItemType | Literal["quest_item"]
+    level: int | None
     image: ImageRepresentationSchema | None
     description: str | None
     stats: StatsSchema | None

@@ -4,6 +4,7 @@
   icon: it_ring_healthring
   description: A simple copper band holds a small red stone.
   type: ring
+  level: 1
   health: 2
   damage: 0
   armor: 0
@@ -25,6 +26,7 @@
   icon: it_ring_damagering
   description: A dark iron ring bears a tiny engraving of a blade.
   type: ring
+  level: 1
   health: 0
   damage: 1
   armor: 0
@@ -46,6 +48,7 @@
   icon: it_ring_lifering
   description: A silver band is etched with a pattern of intertwining leaves.
   type: ring
+  level: 1
   health: 3
   damage: 0
   armor: 1

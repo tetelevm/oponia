@@ -49,6 +49,7 @@ class Item(DisplayMixin, StatsMixin, Base):
         CheckConstraint("price_coins >= 0", name="ck_items_price_coins"),
         CheckConstraint("price_platinum >= 0", name="ck_items_price_platinum"),
         CheckConstraint("quantity >= 1", name="ck_items_quantity"),
+        CheckConstraint("level >= 1", name="ck_items_level"),
         CheckConstraint("durability >= 0", name="ck_items_durability"),
         CheckConstraint("lifetime > INTERVAL '0 seconds'", name="ck_items_lifetime"),
     )
@@ -64,6 +65,7 @@ class Item(DisplayMixin, StatsMixin, Base):
     price_coins: Mapped[int | None] = mapped_column(BigInteger)
     price_platinum: Mapped[int | None] = mapped_column(BigInteger)
     quantity: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    level: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     lifetime: Mapped[timedelta | None] = mapped_column(Interval)
     durability: Mapped[int | None] = mapped_column(Integer)
     character_links: Mapped[list["CharacterItem"]] = relationship(

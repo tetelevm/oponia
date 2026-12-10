@@ -4,6 +4,7 @@
   icon: it_amulet_cross
   description: A small copper cross hangs from a plain leather cord.
   type: amulet
+  level: 1
   health: 1
   damage: 0
   armor: 1
@@ -25,6 +26,7 @@
   icon: it_amulet_healthamul
   description: A polished red stone brings warmth to the wearer's chest.
   type: amulet
+  level: 1
   health: 4
   damage: 0
   armor: 0
@@ -46,6 +48,7 @@
   icon: it_amulet_shamanamul
   description: Carved bones and dark beads hold a trace of ancient magic.
   type: amulet
+  level: 1
   health: 5
   damage: 1
   armor: 1

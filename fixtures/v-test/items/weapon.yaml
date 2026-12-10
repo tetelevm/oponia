@@ -4,6 +4,7 @@
   icon: it_weap_club
   description: A rough wooden club sturdy enough for a simple fight.
   type: weapon
+  level: 1
   health: 0
   damage: 1
   armor: 0
@@ -23,6 +24,7 @@
   icon: it_weap_knife
   description: A small iron knife with a worn wooden handle.
   type: weapon
+  level: 1
   health: 0
   damage: 2
   armor: 0
@@ -46,6 +48,7 @@
   icon: it_weap_sword
   description: A plain iron sword with a reliable edge.
   type: weapon
+  level: 1
   health: 0
   damage: 3
   armor: 0
@@ -68,6 +71,7 @@
   icon: it_weap_steelsword
   description: A finely balanced steel sword with a sharp blade.
   type: weapon
+  level: 2
   health: 0
   damage: 5
   armor: 0

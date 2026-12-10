@@ -4,6 +4,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.stats-framed {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
 .stats th,
 .stats td {
   padding: 4px 0;

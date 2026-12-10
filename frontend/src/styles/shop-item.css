@@ -1,7 +1,14 @@
+.shop-item-condition:not(:empty) {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .item-purchase-price,
 .item-quantity-control {
   display: flex;
   align-items: center;
+  margin-left: 1rem;
   gap: 8px;
 }
 

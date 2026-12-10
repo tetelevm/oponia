@@ -10,7 +10,7 @@ const statTypes = [
   ['armor', 'Armor', armorIcon],
 ];
 
-export default function Stats({ stats, level }) {
+export default function Stats({ stats, level, framed = false }) {
   const showZeroValues = level != null;
   const visibleStats = statTypes.filter(([key]) => showZeroValues
     || (stats[key] ?? 0) !== 0);
@@ -22,7 +22,7 @@ export default function Stats({ stats, level }) {
   }
 
   return (
-    <table className="stats">
+    <table className={framed ? 'stats stats-framed' : 'stats'}>
       <tbody>
         {visibleStats.map(([key, label, icon]) => {
           const value = stats[key] ?? 0;
@@ -44,8 +44,9 @@ export default function Stats({ stats, level }) {
         })}
         {effects.length > 0 && (
           <tr className="stats-effects">
-            <th scope="row">Effects</th>
-            <td><img src={effectsIcon} alt="" width="24" height="24" /></td>
+            <td colSpan={2}>
+              <img src={effectsIcon} alt="Effects" width="24" height="24" />
+            </td>
           </tr>
         )}
         {effects.map(([name, value]) => (

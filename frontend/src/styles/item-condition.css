@@ -1,0 +1,13 @@
+.item-condition {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1rem;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.item-condition img {
+  display: block;
+  flex-shrink: 0;
+}

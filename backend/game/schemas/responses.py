@@ -48,6 +48,10 @@ class InventoryResponseSchema(BaseResponseSchema):
 
 class InventoryItemResponseSchema(OwnedItemDetailsSchema, BaseResponseSchema):
     equipped: bool
+    durability: int | None
+    max_durability: int | None
+    quantity: int | None
+    max_quantity: int | None
 
 
 class SellItemsResponseSchema(BaseResponseSchema):

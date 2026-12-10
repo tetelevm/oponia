@@ -11,6 +11,7 @@
   price_coins: 5
   price_platinum: null
   quantity: 1
+  durability: 10
   location_links:
     - location: village_0003
       order: 0
@@ -30,6 +31,7 @@
   price_coins: 15
   price_platinum: null
   quantity: 1
+  durability: 10
   location_links:
     - location: village_0003
       order: 1
@@ -51,6 +53,7 @@
   price_coins: 50
   price_platinum: null
   quantity: 1
+  durability: 10
   location_links:
     - location: village_0003
       order: 2
@@ -72,6 +75,7 @@
   price_coins: null
   price_platinum: 1
   quantity: 1
+  durability: 10
   location_links:
     - location: city_0001
       order: 3

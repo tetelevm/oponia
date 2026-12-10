@@ -34,8 +34,14 @@
   display: block;
 }
 
-.equipment-actions button {
-  min-width: 120px;
+.equipment-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-left: auto;
+}
+
+.equipment-toggle button {
+  min-width: 120px;
   border-radius: 0;
 }

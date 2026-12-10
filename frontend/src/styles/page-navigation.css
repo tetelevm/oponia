@@ -1,6 +1,5 @@
 .page-navigation {
   display: flex;
-  align-items: stretch;
   flex-shrink: 0;
   gap: 12px;
 }
@@ -24,9 +23,4 @@
   .page-navigation-label {
     display: none;
   }
-}
-
-.page-navigation-link img {
-  display: block;
-  flex-shrink: 0;
 }

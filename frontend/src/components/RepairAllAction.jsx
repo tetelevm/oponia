@@ -57,7 +57,7 @@ export default function RepairAllAction({ items }) {
 
   return (
     <div className="repair-all panel" aria-busy={pending}>
-      <div className="item-purchase item-repair">
+      <div className="item-purchase">
         <div className="item-purchase-price" aria-label="Total repair price">
           <span>Total:</span>
           {coins > 0 ? <Currencies coins={coins} /> : <span>Free</span>}

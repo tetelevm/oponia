@@ -84,7 +84,6 @@ export function EquipmentSectionPage() {
               >
                 {canEquip && item.equipped && (
                   <img
-                    className="equipment-marker"
                     src={equippedIcon}
                     alt="Equipped"
                     width="24"

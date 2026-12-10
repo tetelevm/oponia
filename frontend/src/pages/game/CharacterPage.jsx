@@ -35,8 +35,8 @@ export default function CharacterPage() {
         icon={characterIcon}
         links={[{ to: '/equipment', label: 'Equipment', icon: equipmentIcon }]}
       />
-      <div className="panel character-panel">
-        <div className="character-columns character-overview">
+      <div className="panel">
+        <div className="character-columns">
           <img
             className="character-portrait"
             src={image?.value ?? characterImage}

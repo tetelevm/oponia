@@ -32,11 +32,6 @@
   gap: 8px;
 }
 
-.stats img {
-  display: block;
-  flex-shrink: 0;
-}
-
 .stats-effects th,
 .stats-effects td {
   padding-top: 16px;

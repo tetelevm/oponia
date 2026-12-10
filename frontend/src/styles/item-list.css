@@ -26,11 +26,6 @@
   background: var(--color-yellow);
 }
 
-.item-row img {
-  display: block;
-  flex-shrink: 0;
-}
-
 .item-row-image {
   border: 3px solid var(--color-wood);
   background: var(--color-wood);

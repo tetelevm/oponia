@@ -92,8 +92,8 @@ export default function ShopItemActions({ item, action = 'buy' }) {
   }
 
   return (
-    <div className="item-transactions" aria-busy={pending != null}>
-      <div className={`item-purchase${repairing ? ' item-repair' : ''}`}>
+    <div aria-busy={pending != null}>
+      <div className="item-purchase">
         <div
           className="item-purchase-price"
           aria-label={repairing ? 'Repair price' : 'Price'}

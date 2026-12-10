@@ -18,12 +18,7 @@
 }
 
 .quantity-selector button:disabled {
-  background: transparent;
   opacity: 0.4;
-}
-
-.quantity-selector img {
-  display: block;
 }
 
 .quantity-selector output {

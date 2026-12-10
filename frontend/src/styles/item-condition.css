@@ -6,8 +6,3 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
-.item-condition img {
-  display: block;
-  flex-shrink: 0;
-}

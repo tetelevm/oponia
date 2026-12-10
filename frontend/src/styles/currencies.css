@@ -16,11 +16,6 @@
   white-space: nowrap;
 }
 
-.currency img {
-  display: block;
-  flex-shrink: 0;
-}
-
 @media (max-width: 480px) {
   .currencies {
     column-gap: 6px;

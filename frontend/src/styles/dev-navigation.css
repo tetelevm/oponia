@@ -59,10 +59,6 @@
   grid-column: 2;
 }
 
-.dev-navigation-links a img {
-  display: block;
-}
-
 .dev-navigation-links a:hover {
   color: var(--color-cream);
   background: var(--color-orange);

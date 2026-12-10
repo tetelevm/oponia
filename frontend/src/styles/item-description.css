@@ -30,14 +30,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.item-level img {
-  display: block;
-  flex-shrink: 0;
-}
-
 @media (max-width: 360px) {
   .item-detail-image {
-    display: block;
     float: none;
     margin: 0 auto 16px;
   }

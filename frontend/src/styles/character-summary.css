@@ -29,7 +29,6 @@
   overflow: hidden;
   font-weight: 600;
   white-space: nowrap;
-  text-decoration: none;
 }
 
 .character-nickname span {
@@ -38,22 +37,11 @@
   text-overflow: ellipsis;
 }
 
-.character-nickname img {
-  display: block;
-  flex-shrink: 0;
-}
-
 .character-stat {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-variant-numeric: tabular-nums;
-  text-decoration: none;
-}
-
-.character-stat img {
-  display: block;
-  flex-shrink: 0;
 }
 
 @media (max-width: 480px) {

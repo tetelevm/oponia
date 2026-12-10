@@ -13,7 +13,6 @@
 }
 
 .location-image img {
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -28,8 +27,6 @@
   padding: clamp(16px, 4vw, 32px);
   color: var(--color-cream);
   background: rgb(0 0 0 / 88%);
-  font-size: clamp(1rem, 2.5vw, 1.125rem);
-  line-height: 1.6;
   text-align: center;
   opacity: 0;
   visibility: hidden;
@@ -44,7 +41,6 @@
   white-space: pre-wrap;
   text-wrap: balance;
   overflow-wrap: anywhere;
-
   font-size: 1.5rem;
   font-weight: bolder;
   line-height: 3rem;
@@ -120,12 +116,6 @@
   font-size: clamp(1.125rem, 5vw, 1.375rem);
 }
 
-.location-shortcut img,
-.location-action img {
-  display: block;
-  flex-shrink: 0;
-}
-
 .location-list {
   margin: 0;
   padding: 0;
@@ -152,11 +142,6 @@
 
 .location-destination:hover:not(:disabled) {
   background: var(--color-background);
-}
-
-.location-list img {
-  display: block;
-  flex-shrink: 0;
 }
 
 .location-list li + li {

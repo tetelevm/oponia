@@ -19,15 +19,19 @@
   text-decoration: none;
 }
 
-.item-category img {
-  display: block;
-  flex-shrink: 0;
-}
-
 .item-category:hover {
   border-color: var(--color-wood);
 }
 
 .item-category:active {
   background: var(--color-yellow);
+}
+
+.item-category > .inventory-capacity {
+  margin-left: auto;
+}
+
+.item-category > .inventory-capacity img {
+  width: 20px;
+  height: 20px;
 }

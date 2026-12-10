@@ -8,8 +8,3 @@
   line-height: 1.2;
   white-space: nowrap;
 }
-
-.item-quantity img {
-  display: block;
-  flex-shrink: 0;
-}

@@ -9,6 +9,7 @@ from schemas.components import StatsSchema
 def calculate_character_stats(session: Session, character: Character) -> StatsSchema:
     statement = (
         character_items(character.id)
+        .where(Item.type.not_in((ItemType.POTION, ItemType.SCROLL)))
         .where(CharacterItem.equipped.is_(True) | (Item.type == ItemType.ENHANCEMENT))
         .with_only_columns(Item)
     )

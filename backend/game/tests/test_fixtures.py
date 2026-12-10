@@ -2,12 +2,19 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 
-from sqlalchemy import select
+from sqlalchemy import select, text, update
 from sqlalchemy.exc import IntegrityError
 import yaml
 
 from database_case import DatabaseTestCase
-from models import Character, Image, Location
+from models import (
+    Character,
+    EnemyLocation,
+    Image,
+    ItemLocation,
+    Location,
+    LocationConnection,
+)
 from scripts.fixtures import FixtureLoader
 from settings import REPO_ROOT
 
@@ -20,6 +27,40 @@ class FixtureTests(DatabaseTestCase):
         self.source = self.root / "fixtures"
         shutil.copytree(REPO_ROOT / "fixtures/v-test", self.source)
         self.loader = FixtureLoader(self.session, self.source, self.media)
+
+    def test_conditions_store_objects_and_track_top_level_changes(self) -> None:
+        self.loader.load()
+        connection = self.session.scalar(
+            select(LocationConnection)
+            .join(LocationConnection.target)
+            .where(Location.slug == "forest_0004")
+        )
+        enemy = self.session.scalar(
+            select(EnemyLocation)
+            .join(EnemyLocation.location)
+            .where(Location.slug == "river_0005")
+        )
+        item = self.session.scalar(select(ItemLocation))
+        self.assertEqual(connection.conditions, {"level": {"more_equal": 2}})
+        self.assertEqual(
+            enemy.conditions, {"quest_items": {"expired": ["mermaid_defeated"]}}
+        )
+        self.assertEqual(item.conditions, {})
+        for link in (connection, enemy, item):
+            link.conditions["coins"] = {"more_equal": 10}
+        self.session.commit()
+        self.session.expire_all()
+
+        for link in (connection, enemy, item):
+            with self.subTest(model=type(link).__name__):
+                self.assertEqual(link.conditions["coins"], {"more_equal": 10})
+                with self.assertRaises(IntegrityError):
+                    with self.session.begin_nested():
+                        self.session.execute(
+                            update(type(link))
+                            .where(type(link).id == link.id)
+                            .values(conditions=text("'[]'::jsonb"))
+                        )
 
     def test_reload_updates_records_and_links_without_recreating_them(self) -> None:
         counts = self.loader.load()

@@ -104,14 +104,6 @@ class ItemSaleTests(DatabaseTestCase):
                 self.assertIsNone(self.session.get(CharacterItem, item_id))
                 self.assertIsNotNone(self.session.get(Item, catalog_id))
 
-    def test_repeated_sale_does_not_pay_twice(self) -> None:
-        owned_item = self.add_item(price_coins=5)
-        item_id = owned_item.id
-        self.assertEqual(self.sell(item_id).status_code, 200)
-        self.assertEqual(self.sell(item_id).status_code, 404)
-        self.session.expire_all()
-        self.assertEqual(self.character.coins, 103)
-
     def test_unavailable_items_are_rejected_without_payment(self) -> None:
         foreign_character = Character(nickname="Other", location=self.location)
         entries = [

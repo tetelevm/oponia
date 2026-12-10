@@ -1,11 +1,14 @@
 from database_case import DatabaseTestCase
-from models import Enemy, EnemyLocation, Location
+from exceptions import ActionUnavailableError
+from models import Character, Enemy, EnemyLocation, Location
 from services.enemies import get_available_enemies, get_enemy
 
 
 class AvailableEnemyTests(DatabaseTestCase):
     def test_enemies_are_ordered_and_restricted_to_current_location(self) -> None:
         forest = Location(slug="forest", name="Forest")
+        character = Character(nickname="Hero", location=forest)
+        self.session.add(character)
         cave = Location(slug="cave", name="Cave")
         for slug, order, location in (
             ("wolf", 2, forest),
@@ -21,7 +24,8 @@ class AvailableEnemyTests(DatabaseTestCase):
                 )
             )
         self.session.flush()
-        enemies = get_available_enemies(self.session, forest.id)
+        enemies = get_available_enemies(self.session, character)
         self.assertEqual([enemy.slug for enemy in enemies], ["bear", "spider", "wolf"])
-        self.assertEqual(get_enemy(self.session, forest.id, "wolf").slug, "wolf")
-        self.assertIsNone(get_enemy(self.session, forest.id, "dragon"))
+        self.assertEqual(get_enemy(self.session, character, "wolf").slug, "wolf")
+        with self.assertRaisesRegex(ActionUnavailableError, "Enemy not found"):
+            get_enemy(self.session, character, "dragon")

@@ -37,6 +37,8 @@ class GameApiTests(unittest.TestCase):
         self.session = Mock(spec=Session)
         self.session.scalar.return_value = self.character
         self.session.scalars.return_value.all.return_value = []
+        self.session.execute.return_value.all.return_value = []
+        self.session.execute.return_value.one_or_none.return_value = None
         app.dependency_overrides[get_session] = lambda: self.session
         self.addCleanup(app.dependency_overrides.clear)
         self.client = self.enterContext(TestClient(app))
@@ -53,6 +55,7 @@ class GameApiTests(unittest.TestCase):
         item = Item(
             slug="sword",
             name="Sword",
+            level=1,
             quantity=1,
             health=0,
             damage=2,
@@ -61,7 +64,7 @@ class GameApiTests(unittest.TestCase):
         )
         with (
             patch("services.enemies.get_enemy", return_value=enemy),
-            patch("services.shop.get_shop_item", return_value=item),
+            patch("services.shop.get_shop_item", return_value=(item, True)),
         ):
             for path in (
                 "/character",
@@ -113,9 +116,9 @@ class GameApiTests(unittest.TestCase):
             image="/media/village-icon.webp",
             ascii_art="V",
         )
-        self.session.scalars.return_value.all.return_value = [
-            Location(slug="forest", name="Forest", icon=self.location.image),
-            Location(slug="cave", name="Cave"),
+        self.session.execute.return_value.all.return_value = [
+            (Location(slug="forest", name="Forest", icon=self.location.image), {}),
+            (Location(slug="cave", name="Cave"), {}),
         ]
         for image_format, value in (("url", "/media/village.webp"), ("ascii", "^^")):
             with self.subTest(image_format=image_format):
@@ -157,16 +160,21 @@ class GameApiTests(unittest.TestCase):
         self.assertIsNone(body["location"]["icon"])
         self.assertIsNone(body["available_locations"][0]["icon"])
 
-    def test_missing_enemy_and_item(self) -> None:
-        with (
-            patch("services.enemies.get_enemy", return_value=None),
-            patch("services.shop.get_shop_item", return_value=None),
+    def test_missing_enemy_and_items(self) -> None:
+        item_id = uuid4()
+        for path, detail in (
+            ("/enemies/missing", "Enemy not found"),
+            ("/shop/weapon/missing", "Item not found"),
+            (f"/shop/sell/{item_id}", "Item not found"),
+            (f"/inventory/weapon/{item_id}", "Item not found"),
+            (f"/inventory/quest_item/{item_id}", "Item not found"),
         ):
-            for path, detail in (
-                ("/enemies/missing", "Enemy not found"),
-                ("/shop/weapon/missing", "Item not found"),
-            ):
-                with self.subTest(path=path):
-                    response = self.client.get(path)
-                    self.assertEqual(response.status_code, 404)
-                    self.assertEqual(response.json()["detail"], detail)
+            with self.subTest(path=path):
+                self.session.scalar.side_effect = [
+                    self.character,
+                    self.character,
+                    None,
+                ]
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 404)
+                self.assertEqual(response.json()["detail"], detail)

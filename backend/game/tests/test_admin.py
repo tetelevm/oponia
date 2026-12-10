@@ -143,12 +143,15 @@ class AdminImageUploadTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(self.root.exists())
 
-        with patch(
-            "admin.ModelView.insert_model",
-            side_effect=RuntimeError(
-                "Database unavailable",
+        with (
+            patch(
+                "admin.ModelView.insert_model",
+                side_effect=RuntimeError(
+                    "Database unavailable",
+                ),
             ),
-        ), self.assertLogs(level="ERROR"):
+            self.assertLogs(level="ERROR"),
+        ):
             response = self.client.post(
                 "/api/admin/image/create",
                 data={"label": "City"},

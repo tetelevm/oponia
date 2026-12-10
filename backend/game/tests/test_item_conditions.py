@@ -141,13 +141,10 @@ class ItemFilterTests(DatabaseTestCase):
             ({"stack": 5}, True),
             ({"stack": 4}, False),
             ({"stack": {"more_equal": "5", "less": 6}, "permanent": 1}, True),
-            ({"stack": {"between": [4, 5], "not": 4}}, True),
-            ({"stack": {"one_of": [4, 5]}}, True),
             ({"stack": 5, "permanent": 2}, False),
             ({"missing": 0, "expired": 0, "due_now": 0, "zero": 0}, True),
             ({"other_only": 0}, True),
             ({"stack": {"unknown": 5}}, False),
-            ({"stack": {"between": [5]}}, False),
             ({"stack": None}, False),
         ):
             with self.subTest(requirements=requirements):

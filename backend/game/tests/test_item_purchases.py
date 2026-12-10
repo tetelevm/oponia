@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from constants.inventory import ITEM_IN_INVENTORY_LIMIT
 from database import get_session
 from database_case import DatabaseTestCase
 from dependencies import get_current_character
@@ -42,7 +43,6 @@ class ItemPurchaseTests(DatabaseTestCase):
         self.placement = ItemLocation(
             item=self.item,
             location=self.location,
-            conditions=["unavailable"],
         )
         self.session.add_all([self.character, self.placement])
         self.session.commit()
@@ -142,10 +142,60 @@ class ItemPurchaseTests(DatabaseTestCase):
                 self.assertEqual(response.json()["detail"], "Insufficient funds")
                 self.assert_no_purchase()
 
+    def test_inventory_limit_counts_active_entries_of_the_same_type(self) -> None:
+        limit = ITEM_IN_INVENTORY_LIMIT[ItemType.POTION]
+        self.session.add_all(
+            CharacterItem(
+                character=self.character,
+                item=self.item,
+                quantity=4,
+                equipped=True,
+            )
+            for _ in range(limit - 1)
+        )
+        self.session.add_all(
+            [
+                CharacterItem(character=self.character, item=self.item, quantity=0),
+                CharacterItem(
+                    character=self.character,
+                    item=self.item,
+                    expires_at=datetime.now(UTC) - timedelta(seconds=1),
+                ),
+                CharacterItem(
+                    character=Character(nickname="Other", location=self.location),
+                    item=self.item,
+                ),
+                CharacterItem(
+                    character=self.character,
+                    item=Item(slug="sword", name="Sword", type=ItemType.WEAPON),
+                ),
+            ]
+        )
+        self.session.commit()
+        initial_count = len(self.inventory())
+        detail = "Inventory limit exceeded for potion items."
+
+        for quantity, status, coins, platinum, count in (
+            (2, 400, 100, 10, initial_count),
+            (1, 200, 93, 8, initial_count + 1),
+            (1, 400, 93, 8, initial_count + 1),
+        ):
+            with self.subTest(quantity=quantity, count=count):
+                response = self.buy(quantity)
+                self.assertEqual(response.status_code, status, response.text)
+                if status == 400:
+                    self.assertEqual(response.json()["detail"], detail)
+                self.session.expire_all()
+                self.assertEqual(self.character.coins, coins)
+                self.assertEqual(self.character.platinum, platinum)
+                self.assertEqual(len(self.inventory()), count)
+
     def test_unavailable_purchases_do_not_change_inventory_or_balances(self) -> None:
         for path in ("/shop/potion/missing", "/shop/weapon/potion"):
             with self.subTest(path=path):
-                self.assertEqual(self.buy(path=path).status_code, 400)
+                response = self.buy(path=path)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json()["detail"], "Item not found")
                 self.assert_no_purchase()
 
         self.item.price_coins = self.item.price_platinum = None

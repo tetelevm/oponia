@@ -53,9 +53,13 @@ class InventoryTests(DatabaseTestCase):
         self.client = self.enterContext(TestClient(app))
 
     def test_purchase_and_sale_show_summaries_and_item_details(self) -> None:
+        self.assertEqual(self.client.get("/inventory").json()["item_counts"], {})
         self.assertEqual(self.client.get("/inventory/potion").json()["items"], [])
         response = self.client.post("/shop/potion/potion", json={"quantity": 2})
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.client.get("/inventory").json()["item_counts"], {"potion": 2}
+        )
         self.session.expunge_all()
         response = self.client.get("/inventory/potion?image_format=ascii")
         self.assertEqual(response.status_code, 200)
@@ -67,6 +71,10 @@ class InventoryTests(DatabaseTestCase):
             self.assertEqual(entry["icon"], {"format": "ascii", "value": "P"})
 
         item_id = entries[0]["id"]
+        owned = self.session.get(CharacterItem, item_id)
+        owned.quantity = 2
+        owned.durability = 5
+        self.session.commit()
         detail = self.client.get(
             f"/inventory/potion/{item_id}?image_format=ascii",
         ).json()
@@ -74,6 +82,11 @@ class InventoryTests(DatabaseTestCase):
         self.assertEqual(detail["description"], "Restore health.")
         self.assertEqual(detail["stats"]["health"], 0)
         self.assertEqual(detail["image"], {"format": "ascii", "value": "P"})
+        self.assertEqual(detail["quantity"], 2)
+        self.assertEqual(detail["max_quantity"], 4)
+        self.assertEqual(detail["durability"], 5)
+        self.assertEqual(detail["max_durability"], 9)
+        self.assertEqual(detail["level"], 1)
         self.assertNotIn("items", detail)
         self.assertNotIn("price_coins", detail)
 
@@ -96,10 +109,14 @@ class InventoryTests(DatabaseTestCase):
         detail = self.client.get(f"/shop/sell/{item_id}").json()
         self.assertEqual(detail["id"], item_id)
         self.assertEqual(detail["price_coins"], 7)
+        self.assertEqual(detail["level"], 1)
         self.assertEqual(detail["stats"]["health"], 0)
         self.assertNotIn("items", detail)
 
         self.assertEqual(self.client.post(f"/shop/sell/{item_id}").status_code, 200)
+        self.assertEqual(
+            self.client.get("/inventory").json()["item_counts"], {"potion": 1}
+        )
         inventory = self.client.get("/inventory/potion").json()
         self.assertEqual(inventory["character_summary"]["coins"], 90)
         self.assertEqual(
@@ -148,6 +165,10 @@ class InventoryTests(DatabaseTestCase):
             ]
         )
         self.session.commit()
+        self.assertEqual(
+            self.client.get("/inventory").json()["item_counts"],
+            {"potion": 1, "helmet": 1, "weapon": 1},
+        )
         response = self.client.get("/inventory/potion")
         self.assertEqual(
             [entry["id"] for entry in response.json()["items"]], [str(active.id)]
@@ -176,6 +197,11 @@ class InventoryTests(DatabaseTestCase):
         detail = self.client.get(f"/inventory/quest_item/{visible.id}").json()
         self.assertEqual(detail["type"], "quest_item")
         self.assertIsNone(detail["stats"])
+        self.assertIsNone(detail["level"])
+        self.assertIsNone(detail["durability"])
+        self.assertIsNone(detail["max_durability"])
+        self.assertIsNone(detail["quantity"])
+        self.assertIsNone(detail["max_quantity"])
 
     def test_sale_reads_require_a_shop(self) -> None:
         entry = CharacterItem(character=self.character, item=self.item)

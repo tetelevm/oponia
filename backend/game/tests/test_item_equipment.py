@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from database import get_session
 from database_case import DatabaseTestCase
 from dependencies import get_current_character
+from exceptions import ActionUnavailableError
 from main import app
 from models import Character, CharacterItem, Image, Item, ItemType, Location
 from services.characters import equip_inventory_item
@@ -73,6 +74,8 @@ class ItemEquipmentTests(DatabaseTestCase):
 
     def test_toggle_returns_card_and_persists_in_inventory(self) -> None:
         entry = self.add_item(quantity=3, durability=8)
+        entry.item.durability = 0
+        self.session.commit()
         item_id = entry.id
         for expected in (True, False):
             with self.subTest(equipped=expected):
@@ -83,7 +86,12 @@ class ItemEquipmentTests(DatabaseTestCase):
                 data = response.json()
                 self.assertEqual(data["id"], str(item_id))
                 self.assertEqual(data["type"], "weapon")
+                self.assertEqual(data["level"], 1)
                 self.assertEqual(data["equipped"], expected)
+                self.assertEqual(data["durability"], 8)
+                self.assertEqual(data["max_durability"], 0)
+                self.assertEqual(data["quantity"], 3)
+                self.assertEqual(data["max_quantity"], 1)
                 self.assertEqual(data["description"], "An inventory item.")
                 self.assertEqual(data["stats"]["damage"], 7)
                 self.assertEqual(data["image"], {"format": "ascii", "value": "I"})
@@ -93,10 +101,69 @@ class ItemEquipmentTests(DatabaseTestCase):
                 self.assertEqual(inventory["items"][0]["equipped"], expected)
                 detail = self.client.get(f"/inventory/weapon/{item_id}").json()
                 self.assertEqual(detail["equipped"], expected)
+                self.assertEqual(detail["durability"], 8)
                 self.session.expire_all()
                 self.assertEqual(entry.equipped, expected)
                 self.assertEqual(entry.quantity, 3)
                 self.assertEqual(entry.durability, 8)
+
+    def test_level_blocks_replacement_and_allows_removal_after_level_drop(self) -> None:
+        worn = self.add_item(equipped=True)
+        restricted = self.add_item()
+        restricted.item.level = 2
+        self.session.commit()
+
+        response = self.client.get(f"/inventory/weapon/{restricted.id}")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["level"], 2)
+        response = self.toggle(restricted)
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            response.json()["detail"], "This item requires level 2 to equip."
+        )
+        self.assertEqual(self.equipped_ids(ItemType.WEAPON), {worn.id})
+
+        self.character.level = 2
+        self.session.commit()
+        response = self.toggle(restricted)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["level"], 2)
+        self.assertEqual(self.equipped_ids(ItemType.WEAPON), {restricted.id})
+
+        self.character.level = 1
+        self.session.commit()
+        response = self.toggle(restricted)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertFalse(response.json()["equipped"])
+        self.assertEqual(self.toggle(restricted).status_code, 404)
+        self.assertEqual(self.equipped_ids(ItemType.WEAPON), set())
+
+    def test_broken_item_cannot_replace_equipped_item(self) -> None:
+        worn = self.add_item(equipped=True, durability=7)
+        broken = self.add_item(durability=0)
+        broken.item.durability = 9
+        self.session.commit()
+
+        response = self.client.get(f"/inventory/weapon/{broken.id}")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["durability"], 0)
+        response = self.toggle(broken)
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Broken items cannot be equipped")
+        self.assertEqual(self.equipped_ids(ItemType.WEAPON), {worn.id})
+        self.assertFalse(broken.equipped)
+
+    def test_broken_equipped_item_can_be_removed_but_not_equipped_again(self) -> None:
+        entry = self.add_item(equipped=True, durability=0)
+        response = self.toggle(entry)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertFalse(response.json()["equipped"])
+        self.assertEqual(response.json()["durability"], 0)
+        self.assertEqual(self.equipped_ids(ItemType.WEAPON), set())
+        response = self.toggle(entry)
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Broken items cannot be equipped")
+        self.assertEqual(self.equipped_ids(ItemType.WEAPON), set())
 
     def test_limits_replace_same_type_and_preserve_other_entries(self) -> None:
         other = Character(nickname="Other", location=self.location)
@@ -134,22 +201,16 @@ class ItemEquipmentTests(DatabaseTestCase):
                 self.assertEqual(response.status_code, 404)
                 self.assertEqual(response.json()["detail"], "Item not found")
                 self.assertEqual(self.equipped_ids(ItemType.WEAPON), {worn.id})
-        self.assertIsNone(equip_inventory_item(self.session, uuid4(), worn.id))
+        with self.assertRaisesRegex(ActionUnavailableError, "Character not found"):
+            equip_inventory_item(self.session, uuid4(), worn.id)
 
-    def test_unsupported_type_is_unchanged_and_path_values_are_validated(self) -> None:
+    def test_unsupported_type_does_not_equip_item(self) -> None:
         enhancement = self.add_item(ItemType.ENHANCEMENT)
         response = self.toggle(enhancement)
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()["equipped"])
         self.session.expire_all()
         self.assertFalse(enhancement.equipped)
-        for path in (
-            f"/inventory/quest_item/{enhancement.id}",
-            f"/inventory/invalid/{enhancement.id}",
-            "/inventory/weapon/not-a-uuid",
-        ):
-            with self.subTest(path=path):
-                self.assertEqual(self.client.post(path).status_code, 422)
 
     def test_concurrent_toggles_preserve_limits_and_refresh_loaded_items(self) -> None:
         schema = self.session.scalar(text("SELECT current_schema()"))

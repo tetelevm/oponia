@@ -34,9 +34,15 @@ def get_sell_multiplier(location: Location) -> float:
     return location.sell_multiplier
 
 
-def get_shop_item_types(location: Location) -> list[ItemType]:
+def get_shop_item_types(session: Session, location: Location) -> list[ItemType]:
     get_sell_multiplier(location)
-    return list(ItemType)
+    statement = (
+        location_items(location.id)
+        .with_only_columns(Item.type)
+        .distinct()
+        .order_by(Item.type)
+    )
+    return list(session.scalars(statement).all())
 
 
 def get_shop_items(

@@ -156,11 +156,12 @@ def buy_item(
     responses={404: {"description": "Character or shop not found"}},
 )
 def read_shop(
+    session: Annotated[Session, Depends(get_session)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
 ) -> ShopResponseSchema:
     try:
-        item_types = shop.get_shop_item_types(location)
+        item_types = shop.get_shop_item_types(session, location)
     except ActionUnavailableError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

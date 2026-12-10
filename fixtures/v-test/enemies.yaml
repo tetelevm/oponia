@@ -10,7 +10,9 @@
   location_links:
     - location: road_0002
       order: 0
-      conditions: {}
+      conditions:
+        level:
+          more_equal: 2
     - location: forest_0004
       order: 0
       conditions: {}

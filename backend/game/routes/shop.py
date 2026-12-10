@@ -177,13 +177,14 @@ def read_shop(
 def read_shop_items(
     item_type: ItemType,
     session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> ShopItemsResponseSchema:
     try:
         shop.get_sell_multiplier(location)
-        items = shop.get_shop_items(session, location.id, item_type)
+        items = shop.get_shop_items(session, character, item_type)
     except ActionUnavailableError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return ShopItemsResponseSchema(
@@ -211,13 +212,14 @@ def read_shop_item(
     item_type: ItemType,
     slug: str,
     session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> ItemResponseSchema:
     try:
         shop.get_sell_multiplier(location)
-        item = shop.get_shop_item(session, location.id, item_type, slug)
+        item = shop.get_shop_item(session, character, item_type, slug)
     except ActionUnavailableError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

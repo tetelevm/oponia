@@ -79,4 +79,6 @@
   location_links:
     - location: city_0001
       order: 3
-      conditions: {}
+      conditions:
+        level:
+          more_equal: 2

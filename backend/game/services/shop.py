@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import Row, func, select
 from sqlalchemy.orm import Session, joinedload
 
+from conditions import check_conditions
 from constants.game import SELL_MULTIPLIER_PLATINUM
 from constants.inventory import ITEM_IN_INVENTORY_LIMIT
 from database import with_commit
@@ -40,33 +41,39 @@ def get_shop_item_types(location: Location) -> list[ItemType]:
 
 def get_shop_items(
     session: Session,
-    location_id: UUID,
+    character: Character,
     item_type: ItemType,
 ) -> list[Item]:
     statement = (
-        location_items(location_id)
+        location_items(character.location_id)
+        .add_columns(ItemLocation.conditions)
         .where(Item.type == item_type)
         .options(joinedload(Item.icon))
         .order_by(ItemLocation.order, Item.slug)
     )
-    return list(session.scalars(statement).all())
+    return [
+        item
+        for item, conditions in session.execute(statement).all()
+        if check_conditions(session, character, conditions)
+    ]
 
 
 def get_shop_item(
     session: Session,
-    location_id: UUID,
+    character: Character,
     item_type: ItemType,
     slug: str,
 ) -> Item:
     statement = (
-        location_items(location_id)
+        location_items(character.location_id)
+        .add_columns(ItemLocation.conditions)
         .where(Item.type == item_type, Item.slug == slug)
         .options(joinedload(Item.icon), joinedload(Item.image))
     )
-    item = session.scalar(statement)
-    if item is None:
+    row = session.execute(statement).one_or_none()
+    if row is None or not check_conditions(session, character, row[1]):
         raise ActionUnavailableError("Item not found")
-    return item
+    return row[0]
 
 
 def get_sell_items(session: Session, character_id: UUID) -> list[Row]:
@@ -165,7 +172,7 @@ def buy_item(
     if multiplier is None:
         raise ActionUnavailableError("Shop not found")
 
-    item = get_shop_item(session, character.location_id, item_type, slug)
+    item = get_shop_item(session, character, item_type, slug)
     if item.price_coins is None and item.price_platinum is None:
         raise ActionUnavailableError("Item cannot be bought")
 

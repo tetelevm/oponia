@@ -19,11 +19,12 @@ router = APIRouter(tags=["locations"])
 
 def _location_response(
     session: Session,
+    character: Character,
     context: BaseResponseSchema,
     location: Location,
     image_format: ImageFormat,
 ) -> CurrentLocationSchema:
-    available_locations = locations.get_available_locations(session, location.id)
+    available_locations = locations.get_available_locations(session, character)
     return CurrentLocationSchema(
         **context.model_dump(),
         image=get_image_representation(location.image, image_format),
@@ -47,11 +48,12 @@ def _location_response(
 )
 def read_current_location(
     session: Annotated[Session, Depends(get_session)],
+    character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
     image_format: ImageFormat = ImageFormat.URL,
 ) -> CurrentLocationSchema:
-    return _location_response(session, context, location, image_format)
+    return _location_response(session, character, context, location, image_format)
 
 
 @router.post(
@@ -75,4 +77,4 @@ def move_to_location(
         location=destination,
         image_format=image_format,
     )
-    return _location_response(session, context, destination, image_format)
+    return _location_response(session, character, context, destination, image_format)

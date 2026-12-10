@@ -2,8 +2,8 @@
 - id: 81cb810f-5e3c-4435-9116-65d903d539f6
   nickname: Traveler
   location: city_0001
-  level: 2
-  experience: 123
+  level: 1
+  experience: 0
   fame: 10
   rank: Novice
   health: 123

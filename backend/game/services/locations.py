@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from conditions import check_conditions
 from database import with_commit
 from exceptions import ActionUnavailableError
 from models import Character, Location, LocationConnection
@@ -31,14 +32,19 @@ def get_current_location(
 
 def get_available_locations(
     session: Session,
-    location_id: UUID,
+    character: Character,
 ) -> list[Location]:
     statement = (
-        connected_locations(location_id)
+        connected_locations(character.location_id)
+        .add_columns(LocationConnection.conditions)
         .options(joinedload(Location.icon))
         .order_by(LocationConnection.order, Location.slug)
     )
-    return list(session.scalars(statement).all())
+    return [
+        location
+        for location, conditions in session.execute(statement).all()
+        if check_conditions(session, character, conditions)
+    ]
 
 
 @with_commit
@@ -51,13 +57,15 @@ def move_character(
     if character is None:
         raise ActionUnavailableError("Location not available")
 
-    destination = session.scalar(
+    row = session.execute(
         connected_locations(character.location_id)
+        .add_columns(LocationConnection.conditions)
         .where(Location.slug == slug)
         .options(joinedload(Location.image), joinedload(Location.icon))
-    )
-    if destination is None:
+    ).one_or_none()
+    if row is None or not check_conditions(session, character, row[1]):
         raise ActionUnavailableError("Location not available")
 
+    destination = row[0]
     character.location = destination
     return destination

@@ -1,5 +1,6 @@
 from models.game.item import ItemType
 
+
 ITEM_IN_INVENTORY_LIMIT: dict[ItemType, int] = {
     ItemType.WEAPON: 5,
     ItemType.SHIELD: 5,
@@ -15,6 +16,8 @@ ITEM_IN_INVENTORY_LIMIT: dict[ItemType, int] = {
 }
 
 
+_EQUIPPED_CONSUMABLE_LIMIT = 4
+
 EQUIPPED_ITEM_LIMITS: dict[ItemType, int] = {
     ItemType.WEAPON: 1,
     ItemType.SHIELD: 1,
@@ -25,6 +28,6 @@ EQUIPPED_ITEM_LIMITS: dict[ItemType, int] = {
     ItemType.BOOTS: 1,
     ItemType.AMULET: 1,
     ItemType.RING: 2,
-    ItemType.POTION: 5,
-    ItemType.SCROLL: 5,
+    ItemType.POTION: _EQUIPPED_CONSUMABLE_LIMIT,
+    ItemType.SCROLL: _EQUIPPED_CONSUMABLE_LIMIT,
 }

@@ -15,6 +15,13 @@
   --color-cream: #f6e8d0;
   --color-orange: #b74625;
   --color-yellow: #edbb49;
+  --color-attack-normal: #c5d5a1;
+  --color-attack-warning: #edc276;
+  --color-attack-urgent: #eb9378;
+  --color-super-not-ready: #e8d77f;
+  --color-inactive: #c8bda9;
+  --color-button-hover-overlay: rgb(255 255 255 / 30%);
+  --color-button-active-overlay: rgb(0 0 0 / 12%);
 }
 
 * {

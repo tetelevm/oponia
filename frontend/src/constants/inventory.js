@@ -1,4 +1,6 @@
 // Keep in sync with backend/game/constants/inventory.py.
+export const EQUIPPED_CONSUMABLE_LIMIT = 4;
+
 export const ITEM_IN_INVENTORY_LIMIT = {
   weapon: 5,
   shield: 5,

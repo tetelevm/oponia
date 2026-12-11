@@ -1,0 +1,267 @@
+.fight-page {
+  display: grid;
+  gap: 12px;
+}
+
+.fight-fighters {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  justify-items: start;
+  gap: 8px;
+}
+
+.fight-fighter-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--color-wood);
+  color: var(--color-text);
+  background: var(--color-panel);
+  font-size: 1rem;
+}
+
+.fight-fighter-label img {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+}
+
+.fight-fighter-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fight-fighter-label.is-opponent {
+  flex-direction: row-reverse;
+  justify-self: end;
+  text-align: right;
+}
+
+.fight-scene {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border: 4px solid var(--color-wood);
+  background: var(--color-wood);
+}
+
+.fight-background {
+  position: absolute;
+  z-index: -1;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  object-fit: cover;
+  filter: blur(2px) saturate(0.6);
+}
+
+.fight-attack-timer {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 8px;
+  border-bottom: 1px solid var(--color-wood);
+}
+
+.fight-attack-timer-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--color-attack-normal);
+  transform-origin: left center;
+}
+
+.fight-attack-timer.is-warning .fight-attack-timer-fill {
+  background: var(--color-attack-warning);
+}
+
+.fight-attack-timer.is-urgent .fight-attack-timer-fill {
+  background: var(--color-attack-urgent);
+}
+
+.fight-fighter-image {
+  position: absolute;
+  bottom: 4%;
+  left: 2%;
+  width: 40%;
+  height: 85%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.fight-fighter-image.is-opponent {
+  right: 2%;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.fight-controls {
+  display: grid;
+}
+
+.fight-attacks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.fight-attack-button,
+.fight-attack-button:disabled {
+  --fight-button-background: var(--color-attack-normal);
+
+  width: clamp(72px, 11vw, 88px);
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 4px solid var(--color-wood);
+  border-radius: 50%;
+  background: var(--fight-button-background);
+}
+
+.fight-attack-button.is-warning {
+  --fight-button-background: var(--color-attack-warning);
+}
+
+.fight-attack-button.is-urgent {
+  --fight-button-background: var(--color-attack-urgent);
+}
+
+.fight-attack-button img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.fight-super-attacks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  justify-items: center;
+  gap: clamp(6px, 2vw, 16px);
+  margin-bottom: 24px;
+}
+
+.fight-super-attack-button,
+.fight-super-attack-button:disabled {
+  --fight-button-background: var(--color-super-not-ready);
+
+  position: relative;
+  width: min(100%, 72px);
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 3px solid var(--color-wood);
+  border-radius: 0;
+  background: var(--fight-button-background);
+}
+
+.fight-super-attack-button.is-ready {
+  --fight-button-background: var(--color-attack-normal);
+}
+
+.fight-super-attack-button.is-used {
+  --fight-button-background: var(--color-inactive);
+}
+
+.fight-super-attack-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fight-used-mark {
+  position: absolute;
+  inset: 12%;
+}
+
+.fight-used-mark::before,
+.fight-used-mark::after {
+  position: absolute;
+  top: 45%;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-orange);
+  content: '';
+  transform: rotate(45deg);
+}
+
+.fight-used-mark::after {
+  transform: rotate(-45deg);
+}
+
+.fight-consumables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(min-content, 1fr));
+  gap: 12px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.fight-consumable-row {
+  display: grid;
+  grid-template-columns: repeat(var(--consumable-slots), minmax(44px, 80px));
+  justify-content: start;
+  gap: 4px;
+}
+
+.fight-consumable-row.is-end {
+  justify-content: end;
+}
+
+.fight-consumable-button,
+.fight-consumable-button:disabled {
+  --fight-button-background: var(--color-panel);
+
+  width: min(100%, 80px);
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 3px solid var(--color-wood);
+  border-radius: 0;
+  background: var(--fight-button-background);
+}
+
+.fight-consumable-button:disabled {
+  --fight-button-background: var(--color-inactive);
+}
+
+.fight-consumable-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fight-attack-button:disabled img,
+.fight-super-attack-button:disabled img,
+.fight-consumable-button:disabled img {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.fight-controls button:hover:not(:disabled) {
+  background: linear-gradient(
+    var(--color-button-hover-overlay), var(--color-button-hover-overlay)
+  ), var(--fight-button-background);
+}
+
+.fight-controls button:active:not(:disabled) {
+  background: linear-gradient(
+    var(--color-button-active-overlay), var(--color-button-active-overlay)
+  ), var(--fight-button-background);
+}

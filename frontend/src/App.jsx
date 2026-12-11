@@ -11,6 +11,7 @@ import ShopPage, { ShopSectionPage } from './pages/game/ShopPage.jsx';
 import EnemiesPage from './pages/game/EnemiesPage.jsx';
 import EnemyPage from './pages/game/EnemyPage.jsx';
 import BattlePage from './pages/game/BattlePage.jsx';
+import FightPage from './pages/game/FightPage.jsx';
 import ResultsPage from './pages/game/ResultsPage.jsx';
 import BankPage from './pages/game/BankPage.jsx';
 import EquipmentPage, { EquipmentSectionPage } from './pages/game/EquipmentPage.jsx';
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="enemies" element={<EnemiesPage />} />
         <Route path="enemies/:slug" element={<EnemyPage />} />
         <Route path="battle" element={<BattlePage />} />
+        <Route path="fight" element={<FightPage />} />
         <Route path="results" element={<ResultsPage />} />
         <Route path="bank" element={<BankPage />} />
         <Route path="equipment" element={<EquipmentPage />} />

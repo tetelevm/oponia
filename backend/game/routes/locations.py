@@ -7,7 +7,7 @@ from database import get_session
 from dependencies import get_current_character, get_current_location
 from exceptions import ActionUnavailableError
 from models import Character, Location
-from schemas.components import ImageFormat, LocationSummarySchema
+from schemas.components import LocationSummarySchema
 from schemas.responses import BaseResponseSchema, CurrentLocationSchema
 from services import locations
 
@@ -22,19 +22,18 @@ def _location_response(
     character: Character,
     context: BaseResponseSchema,
     location: Location,
-    image_format: ImageFormat,
 ) -> CurrentLocationSchema:
     available_locations = locations.get_available_locations(session, character)
     return CurrentLocationSchema(
         **context.model_dump(),
-        image=get_image_representation(location.image, image_format),
+        image=get_image_representation(location.image),
         description=location.description,
         sell_multiplier=location.sell_multiplier,
         available_locations=[
             LocationSummarySchema(
                 slug=destination.slug,
                 name=destination.name,
-                icon=get_image_representation(destination.icon, image_format),
+                icon=get_image_representation(destination.icon),
             )
             for destination in available_locations
         ],
@@ -51,9 +50,8 @@ def read_current_location(
     character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> CurrentLocationSchema:
-    return _location_response(session, character, context, location, image_format)
+    return _location_response(session, character, context, location)
 
 
 @router.post(
@@ -65,7 +63,6 @@ def move_to_location(
     slug: str,
     session: Annotated[Session, Depends(get_session)],
     character: Annotated[Character, Depends(get_current_character)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> CurrentLocationSchema:
     try:
         destination = locations.move_character(session, character.id, slug)
@@ -75,6 +72,5 @@ def move_to_location(
     context = get_page_context(
         character=character,
         location=destination,
-        image_format=image_format,
     )
-    return _location_response(session, character, context, destination, image_format)
+    return _location_response(session, character, context, destination)

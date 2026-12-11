@@ -8,7 +8,7 @@ from database import get_session
 from dependencies import get_current_character
 from exceptions import ActionUnavailableError
 from models import Character, CharacterItem, ItemType
-from schemas.components import EquipmentItemSummarySchema, ImageFormat, StatsSchema
+from schemas.components import EquipmentItemSummarySchema, StatsSchema
 from schemas.responses import (
     BaseResponseSchema,
     InventoryItemResponseSchema,
@@ -49,7 +49,6 @@ def read_inventory_items(
     session: Annotated[Session, Depends(get_session)],
     character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> InventoryResponseSchema:
     return InventoryResponseSchema(
         **context.model_dump(),
@@ -58,7 +57,7 @@ def read_inventory_items(
                 id=item_id,
                 name=name,
                 equipped=equipped,
-                icon=get_image_representation(icon, image_format),
+                icon=get_image_representation(icon),
             )
             for item_id, name, equipped, icon in characters.get_inventory(
                 session,
@@ -80,7 +79,6 @@ def read_inventory_item(
     session: Annotated[Session, Depends(get_session)],
     character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> InventoryItemResponseSchema:
     try:
         entry = characters.get_inventory_item(session, character.id, item_type, item_id)
@@ -100,7 +98,7 @@ def read_inventory_item(
         max_durability=item.durability if regular else None,
         quantity=entry.quantity if regular else None,
         max_quantity=item.quantity if regular else None,
-        image=get_image_representation(item.image, image_format),
+        image=get_image_representation(item.image),
         description=item.description,
         stats=StatsSchema.model_validate(item) if regular else None,
     )
@@ -117,7 +115,6 @@ def equip_item(
     session: Annotated[Session, Depends(get_session)],
     character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> InventoryItemResponseSchema:
     try:
         entry = characters.equip_inventory_item(session, character.id, item_id)
@@ -135,7 +132,7 @@ def equip_item(
         max_durability=entry.item.durability,
         quantity=entry.quantity,
         max_quantity=entry.item.quantity,
-        image=get_image_representation(entry.item.image, image_format),
+        image=get_image_representation(entry.item.image),
         description=entry.item.description,
         stats=StatsSchema.model_validate(entry.item),
     )

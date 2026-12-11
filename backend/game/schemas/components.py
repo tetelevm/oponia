@@ -1,4 +1,3 @@
-from enum import StrEnum
 from typing import Any, Literal
 from uuid import UUID
 
@@ -26,13 +25,8 @@ class StatsSchema(BaseModel):
     special_effects: dict[str, Any]
 
 
-class ImageFormat(StrEnum):
-    URL = "url"
-    ASCII = "ascii"
-
-
 class ImageRepresentationSchema(BaseModel):
-    format: ImageFormat
+    format: Literal["url"] = "url"
     value: str
 
 

@@ -9,7 +9,6 @@ from exceptions import ActionUnavailableError
 from models import Character
 from schemas.components import (
     EnemySummarySchema,
-    ImageFormat,
     StatsSchema,
 )
 from schemas.responses import (
@@ -34,7 +33,6 @@ def read_enemies(
     session: Annotated[Session, Depends(get_session)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     character: Annotated[Character, Depends(get_current_character)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> EnemiesResponseSchema:
     available_enemies = enemies.get_available_enemies(session, character)
     return EnemiesResponseSchema(
@@ -43,7 +41,7 @@ def read_enemies(
             EnemySummarySchema(
                 name=enemy.name,
                 slug=enemy.slug,
-                icon=get_image_representation(enemy.icon, image_format),
+                icon=get_image_representation(enemy.icon),
             )
             for enemy in available_enemies
         ],
@@ -60,7 +58,6 @@ def read_enemy(
     session: Annotated[Session, Depends(get_session)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     character: Annotated[Character, Depends(get_current_character)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> EnemyResponseSchema:
     try:
         enemy = enemies.get_enemy(session, character, slug)
@@ -71,8 +68,8 @@ def read_enemy(
         **context.model_dump(),
         name=enemy.name,
         slug=enemy.slug,
-        icon=get_image_representation(enemy.icon, image_format),
-        image=get_image_representation(enemy.image, image_format),
+        icon=get_image_representation(enemy.icon),
+        image=get_image_representation(enemy.image),
         description=enemy.description,
         stats=StatsSchema.model_validate(enemy),
     )

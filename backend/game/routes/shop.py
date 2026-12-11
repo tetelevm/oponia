@@ -9,7 +9,6 @@ from dependencies import get_current_character, get_current_location
 from exceptions import ActionUnavailableError
 from models import Character, ItemType, Location
 from schemas.components import (
-    ImageFormat,
     ItemSummarySchema,
     RepairItemSummarySchema,
     SellItemSummarySchema,
@@ -68,7 +67,6 @@ def read_sell_items(
     character: Annotated[Character, Depends(get_current_character)],
     location: Annotated[Location, Depends(get_current_location)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> SellItemsResponseSchema:
     try:
         sell_multiplier = shop.get_sell_multiplier(location)
@@ -83,7 +81,7 @@ def read_sell_items(
                 id=item_id,
                 type=item_type,
                 name=name,
-                icon=get_image_representation(icon, image_format),
+                icon=get_image_representation(icon),
                 price_coins=coins,
                 price_platinum=platinum,
             )
@@ -106,7 +104,6 @@ def read_sell_item(
     character: Annotated[Character, Depends(get_current_character)],
     location: Annotated[Location, Depends(get_current_location)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> SellItemResponseSchema:
     try:
         sell_multiplier = shop.get_sell_multiplier(location)
@@ -122,7 +119,7 @@ def read_sell_item(
         name=item.name,
         type=item.type,
         level=item.level,
-        image=get_image_representation(item.image, image_format),
+        image=get_image_representation(item.image),
         description=item.description,
         stats=StatsSchema.model_validate(item),
         price_coins=item.price_coins,
@@ -139,7 +136,6 @@ def read_repair_items(
     session: Annotated[Session, Depends(get_session)],
     character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> RepairItemsResponseSchema:
     return RepairItemsResponseSchema(
         **context.model_dump(),
@@ -148,7 +144,7 @@ def read_repair_items(
                 id=entry.id,
                 type=entry.item.type,
                 name=entry.item.name,
-                icon=get_image_representation(entry.item.icon, image_format),
+                icon=get_image_representation(entry.item.icon),
                 price_coins=entry.item.price_coins,
                 durability=entry.durability,
                 max_durability=entry.item.durability,
@@ -168,7 +164,6 @@ def read_repair_item(
     session: Annotated[Session, Depends(get_session)],
     character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> RepairItemResponseSchema:
     try:
         entry = shop.get_repair_item(session, character.id, item_id)
@@ -182,7 +177,7 @@ def read_repair_item(
         type=item.type,
         name=item.name,
         level=item.level,
-        image=get_image_representation(item.image, image_format),
+        image=get_image_representation(item.image),
         description=item.description,
         stats=StatsSchema.model_validate(item),
         price_coins=item.price_coins,
@@ -241,7 +236,6 @@ def read_shop_items(
     character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> ShopItemsResponseSchema:
     try:
         shop.get_sell_multiplier(location)
@@ -254,7 +248,7 @@ def read_shop_items(
             ItemSummarySchema(
                 name=item.name,
                 slug=item.slug,
-                icon=get_image_representation(item.icon, image_format),
+                icon=get_image_representation(item.icon),
                 price_coins=item.price_coins,
                 price_platinum=item.price_platinum,
                 quantity=item.quantity,
@@ -276,7 +270,6 @@ def read_shop_item(
     character: Annotated[Character, Depends(get_current_character)],
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
     location: Annotated[Location, Depends(get_current_location)],
-    image_format: ImageFormat = ImageFormat.URL,
 ) -> ItemResponseSchema:
     try:
         shop.get_sell_multiplier(location)
@@ -288,11 +281,11 @@ def read_shop_item(
         **context.model_dump(),
         name=item.name,
         slug=item.slug,
-        icon=get_image_representation(item.icon, image_format),
+        icon=get_image_representation(item.icon),
         price_coins=item.price_coins,
         price_platinum=item.price_platinum,
         quantity=item.quantity,
-        image=get_image_representation(item.image, image_format),
+        image=get_image_representation(item.image),
         level=item.level,
         can_buy=can_buy,
         description=item.description,

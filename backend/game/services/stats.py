@@ -1,19 +1,34 @@
+from dataclasses import dataclass
+from typing import Any
+
 from sqlalchemy.orm import Session
 
-from models import Character, CharacterItem, Item, ItemType
-from constants.game import MIN_HEALTH, MIN_DAMAGE
+from db.models import Character, CharacterItem, Item, ItemType
+from constants import MIN_HEALTH, MIN_DAMAGE
 from queries import character_items
-from schemas.components import StatsSchema
 
 
-def calculate_character_stats(session: Session, character: Character) -> StatsSchema:
+@dataclass
+class CharacterStats:
+    health: int
+    damage: int
+    armor: int
+    special_effects: dict[str, Any]
+
+
+def calculate_character_stats(session: Session, character: Character) -> CharacterStats:
     statement = (
         character_items(character.id)
         .where(Item.type.not_in((ItemType.POTION, ItemType.SCROLL)))
         .where(CharacterItem.equipped.is_(True) | (Item.type == ItemType.ENHANCEMENT))
         .with_only_columns(Item)
     )
-    stats = StatsSchema.model_validate(character)
+    stats = CharacterStats(
+        health=character.health,
+        damage=character.damage,
+        armor=character.armor,
+        special_effects=character.special_effects.copy(),
+    )
 
     for item in session.scalars(statement).all():
         stats.health += item.health

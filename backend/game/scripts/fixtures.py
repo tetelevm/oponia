@@ -21,7 +21,7 @@ from db.models import (
     Location,
     LocationConnection,
 )
-from services.images import create_image, save_image_file
+from images import create_image, save_image_file
 from settings import REPO_ROOT, get_settings
 
 ASCII_SIZES = {"locations": (80, 20), "enemies": (25, 10), "items": (8, 4)}

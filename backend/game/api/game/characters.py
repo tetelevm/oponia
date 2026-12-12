@@ -6,10 +6,10 @@ from sqlalchemy.orm import Session
 from database import get_session
 from dependencies import get_current_character
 from db.models import Character
-from api.schemas.components import EquippedItemSummarySchema, StatsSchema
-from api.schemas.responses import BaseResponseSchema, CurrentCharacterSchema
-from services.characters import get_equipped_items
-from services.stats import calculate_character_stats
+from api.game.schemas.components import EquippedItemSummarySchema, StatsSchema
+from api.game.schemas.responses import BaseResponseSchema, CurrentCharacterSchema
+from gameplay.world.inventory import get_equipped_items
+from gameplay.world.characters import calculate_character_stats
 
 from .tools.context import get_page_context
 from .tools.images import get_image_representation

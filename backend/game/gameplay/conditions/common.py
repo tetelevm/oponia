@@ -6,7 +6,7 @@ from sqlalchemy import Select
 
 from constants import RANK_FAME
 from db.models import CharacterItem, CharacterQuestItem, Item, QuestItem
-from queries import character_items, character_quest_items
+from gameplay.queries import character_items, character_quest_items
 
 from . import basic
 from . import items as item_conditions

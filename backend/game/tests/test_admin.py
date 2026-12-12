@@ -10,7 +10,7 @@ from PIL import Image as PillowImage
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from admin import setup_admin
+from api.admin import setup_admin
 from db.models import Image
 from settings import Settings
 
@@ -145,7 +145,7 @@ class AdminImageUploadTests(unittest.TestCase):
 
         with (
             patch(
-                "admin.ModelView.insert_model",
+                "api.admin.ModelView.insert_model",
                 side_effect=RuntimeError(
                     "Database unavailable",
                 ),

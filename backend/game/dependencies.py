@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from database import get_session
 from exceptions import ActionUnavailableError
 from db.models import Character, Location
-from services import characters, locations
+from gameplay.world import characters, world
 
 
 def get_current_character(
@@ -23,6 +23,6 @@ def get_current_location(
     character: Annotated[Character, Depends(get_current_character)],
 ) -> Location:
     try:
-        return locations.get_current_location(session, character.id)
+        return world.get_current_location(session, character.id)
     except ActionUnavailableError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

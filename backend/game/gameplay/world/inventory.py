@@ -1,13 +1,12 @@
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import Row, func, literal, select, update
-from sqlalchemy.orm import Session, contains_eager, defaultload, joinedload
+from sqlalchemy import Row, func, literal, update
+from sqlalchemy.orm import Session, contains_eager, defaultload
 
 from database import with_commit
 from exceptions import ActionUnavailableError
 from db.models import (
-    Character,
     CharacterItem,
     CharacterQuestItem,
     Image,
@@ -16,23 +15,13 @@ from db.models import (
     QuestItem,
 )
 from constants import EQUIPPED_ITEM_LIMITS
-from queries import (
+from gameplay.queries import (
     locked_character,
     character_item,
     character_items,
     character_quest_item,
     character_quest_items,
 )
-
-
-def get_current_character(session: Session) -> Character:
-    # Temporary character selection until authentication is implemented.
-    character = session.scalar(
-        select(Character).options(joinedload(Character.image)).limit(1)
-    )
-    if character is None:
-        raise ActionUnavailableError("Character not found")
-    return character
 
 
 def get_equipped_items(session: Session, character_id: UUID) -> list[CharacterItem]:

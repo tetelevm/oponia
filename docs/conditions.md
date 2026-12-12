@@ -2,7 +2,7 @@
 
 `LocationConnection`, `EnemyLocation` and `ItemLocation` store JSONB objects in
 `conditions`. `{}` permits access. For example, `{"level": {"more_equal": 2}}`
-requires level 2. Supported domains live in `conditions.FILTERS`; unknown or
+requires level 2. Supported domains live in `gameplay.conditions.FILTERS`; unknown or
 invalid conditions fail the check.
 
 Services call `check_conditions(session, character, conditions)` in Python after

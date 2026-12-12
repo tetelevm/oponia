@@ -1,5 +1,5 @@
 from db.models import Image
-from api.schemas.components import ImageRepresentationSchema
+from api.game.schemas.components import ImageRepresentationSchema
 
 
 def get_image_representation(image: Image | None) -> ImageRepresentationSchema | None:

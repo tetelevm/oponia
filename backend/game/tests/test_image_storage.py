@@ -8,7 +8,7 @@ from PIL import Image as PillowImage
 from sqlalchemy.orm import Session
 
 from db.models import Image
-from services.images import MAX_FILE_BYTES, convert_image_to_webp, create_image
+from images import MAX_FILE_BYTES, convert_image_to_webp, create_image
 
 
 def image_bytes(image_format: str, *, animated: bool = False) -> bytes:
@@ -49,7 +49,7 @@ class ImageStorageTests(unittest.TestCase):
             with self.subTest(size=len(data)):
                 with self.assertRaises(ValueError):
                     self.create(data)
-        with patch("services.images.MAX_PIXELS", 16):
+        with patch("images.MAX_PIXELS", 16):
             with self.assertRaisesRegex(ValueError, "pixels"):
                 self.create(image_bytes("PNG"))
         self.assertEqual(list(self.root.iterdir()), [])

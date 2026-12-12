@@ -8,14 +8,14 @@ from database import get_session
 from dependencies import get_current_character
 from exceptions import ActionUnavailableError
 from db.models import Character, CharacterItem, ItemType
-from api.schemas.components import EquipmentItemSummarySchema, StatsSchema
-from api.schemas.responses import (
+from api.game.schemas.components import EquipmentItemSummarySchema, StatsSchema
+from api.game.schemas.responses import (
     BaseResponseSchema,
     InventoryItemResponseSchema,
     InventoryResponseSchema,
     InventorySummaryResponseSchema,
 )
-from services import characters
+from gameplay.world import inventory
 
 from .tools.context import get_page_context
 from .tools.images import get_image_representation
@@ -35,7 +35,7 @@ def read_inventory(
 ) -> InventorySummaryResponseSchema:
     return InventorySummaryResponseSchema(
         **context.model_dump(),
-        item_counts=characters.get_inventory_counts(session, character.id),
+        item_counts=inventory.get_inventory_counts(session, character.id),
     )
 
 
@@ -59,7 +59,7 @@ def read_inventory_items(
                 equipped=equipped,
                 icon=get_image_representation(icon),
             )
-            for item_id, name, equipped, icon in characters.get_inventory(
+            for item_id, name, equipped, icon in inventory.get_inventory(
                 session,
                 character.id,
                 item_type,
@@ -81,7 +81,7 @@ def read_inventory_item(
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
 ) -> InventoryItemResponseSchema:
     try:
-        entry = characters.get_inventory_item(session, character.id, item_type, item_id)
+        entry = inventory.get_inventory_item(session, character.id, item_type, item_id)
     except ActionUnavailableError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -117,7 +117,7 @@ def equip_item(
     context: Annotated[BaseResponseSchema, Depends(get_page_context)],
 ) -> InventoryItemResponseSchema:
     try:
-        entry = characters.equip_inventory_item(session, character.id, item_id)
+        entry = inventory.equip_inventory_item(session, character.id, item_id)
     except ActionUnavailableError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

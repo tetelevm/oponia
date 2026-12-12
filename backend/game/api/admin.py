@@ -26,7 +26,7 @@ from db.models import (
     LocationConnection,
     QuestItem,
 )
-from services.images import MAX_FILE_BYTES, convert_image_to_webp, save_image_file
+from images import MAX_FILE_BYTES, convert_image_to_webp, save_image_file
 from settings import Settings
 
 

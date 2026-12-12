@@ -13,7 +13,7 @@ from dependencies import get_current_character
 from exceptions import ActionUnavailableError
 from main import app
 from db.models import Character, CharacterItem, Item, ItemType, Location
-from services.shop import sell_item
+from gameplay.world.shop import sell_item
 
 
 class ItemSaleTests(DatabaseTestCase):

@@ -63,8 +63,8 @@ class GameApiTests(unittest.TestCase):
             special_effects={},
         )
         with (
-            patch("services.enemies.get_enemy", return_value=enemy),
-            patch("services.shop.get_shop_item", return_value=(item, True)),
+            patch("gameplay.world.world.get_enemy", return_value=enemy),
+            patch("gameplay.world.shop.get_shop_item", return_value=(item, True)),
         ):
             for path in (
                 "/character",

@@ -13,7 +13,7 @@ from dependencies import get_current_character
 from exceptions import ActionUnavailableError
 from main import app
 from db.models import Character, CharacterItem, Image, Item, ItemType, Location
-from services.characters import equip_inventory_item
+from gameplay.world.inventory import equip_inventory_item
 
 
 class ItemEquipmentTests(DatabaseTestCase):

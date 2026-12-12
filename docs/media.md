@@ -5,7 +5,7 @@ writable by game UID 10001 and read-only in Caddy; see [permissions](launch.md).
 Uploads use `MEDIA_ROOT/uploads/` (locally `media/uploads/`). Put manual files
 outside uploads; no rebuild is needed. ASCII art lives in `Image.ascii_art`.
 
-`backend/game/services/images.py` accepts JPEG/PNG/WebP up to 10 MiB and 20 million
+`backend/game/images.py` accepts JPEG/PNG/WebP up to 10 MiB and 20 million
 pixels; animations are rejected. `save_image_file` preserves bytes;
 `convert_image_to_webp` applies EXIF orientation and preserves transparency at
 quality 85. [Admin uploads](admin.md) use this conversion.

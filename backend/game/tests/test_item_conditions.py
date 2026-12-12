@@ -1,8 +1,8 @@
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
-from conditions import check_conditions
-from conditions.common import Inventory, QuestItems
+from gameplay.conditions import check_conditions
+from gameplay.conditions.common import Inventory, QuestItems
 from database_case import DatabaseTestCase
 from db.models import (
     Character,
@@ -100,7 +100,7 @@ class ItemFilterTests(DatabaseTestCase):
         self.session.flush()
         self.quest = QuestItems(session=self.session, character=hero)
         self.inventory = Inventory(session=self.session, character=hero)
-        self.enterContext(patch("queries.datetime")).now.return_value = now
+        self.enterContext(patch("gameplay.queries.datetime")).now.return_value = now
 
     def test_presence_uses_active_positive_copies_for_each_model(self) -> None:
         for check in (self.quest, self.inventory):

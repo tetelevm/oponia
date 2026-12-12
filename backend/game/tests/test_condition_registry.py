@@ -2,7 +2,7 @@ import unittest
 
 from sqlalchemy.orm import Session
 
-from conditions import check_conditions
+from gameplay.conditions import check_conditions
 from db.models import Character, Location
 
 

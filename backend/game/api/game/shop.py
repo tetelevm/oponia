@@ -8,14 +8,14 @@ from database import get_session
 from dependencies import get_current_character, get_current_location
 from exceptions import ActionUnavailableError
 from db.models import Character, ItemType, Location
-from api.schemas.components import (
+from api.game.schemas.components import (
     ItemSummarySchema,
     RepairItemSummarySchema,
     SellItemSummarySchema,
     StatsSchema,
 )
-from api.schemas.requests import BuyItemRequestSchema
-from api.schemas.responses import (
+from api.game.schemas.requests import BuyItemRequestSchema
+from api.game.schemas.responses import (
     BaseResponseSchema,
     ItemResponseSchema,
     RepairItemResponseSchema,
@@ -25,7 +25,7 @@ from api.schemas.responses import (
     ShopItemsResponseSchema,
     ShopResponseSchema,
 )
-from services import shop
+from gameplay.world import shop
 
 from .tools.context import get_page_context
 from .tools.images import get_image_representation

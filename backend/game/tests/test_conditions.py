@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from sqlalchemy.orm import Session
 
-from conditions.common import (
+from gameplay.conditions.common import (
     Coins,
     Inventory,
     Level,

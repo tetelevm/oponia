@@ -9,7 +9,7 @@ from database import get_session
 from database_case import DatabaseTestCase
 from main import app
 from db.models import Character, CharacterItem, Item, ItemType, Location
-from services.stats import calculate_character_stats
+from gameplay.world.characters import calculate_character_stats
 
 
 class CharacterStatsTests(DatabaseTestCase):
@@ -149,7 +149,7 @@ class CharacterStatsTests(DatabaseTestCase):
             equipped=True, expires_at=future, health=4, damage=3, armor=-2
         )
         self.add_item(item_type=ItemType.ENHANCEMENT, expires_at=future, health=2)
-        with patch("queries.datetime") as clock:
+        with patch("gameplay.queries.datetime") as clock:
             clock.now.return_value = now
             stats = calculate_character_stats(self.session, self.character)
         self.assertEqual(

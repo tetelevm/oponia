@@ -6,7 +6,7 @@ from uuid import UUID
 from sqlalchemy import Row, func, select
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
-from conditions import check_conditions
+from gameplay.conditions import check_conditions
 from constants import ITEM_IN_INVENTORY_LIMIT, SELL_MULTIPLIER_PLATINUM
 from database import with_commit
 from exceptions import ActionUnavailableError
@@ -19,7 +19,7 @@ from db.models import (
     ItemType,
     Location,
 )
-from queries import (
+from gameplay.queries import (
     character_item,
     character_items,
     location_items,

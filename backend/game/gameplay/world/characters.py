@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.orm import Session, joinedload
 
 from db.models import Character, CharacterItem, Item, ItemType
 from constants import MIN_HEALTH, MIN_DAMAGE
-from queries import character_items
+from exceptions import ActionUnavailableError
+from gameplay.queries import character_items
 
 
 @dataclass
@@ -14,6 +16,16 @@ class CharacterStats:
     damage: int
     armor: int
     special_effects: dict[str, Any]
+
+
+def get_current_character(session: Session) -> Character:
+    # Temporary character selection until authentication is implemented.
+    character = session.scalar(
+        select(Character).options(joinedload(Character.image)).limit(1)
+    )
+    if character is None:
+        raise ActionUnavailableError("Character not found")
+    return character
 
 
 def calculate_character_stats(session: Session, character: Character) -> CharacterStats:

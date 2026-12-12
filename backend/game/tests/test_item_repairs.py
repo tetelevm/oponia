@@ -12,7 +12,7 @@ from database_case import DatabaseTestCase
 from dependencies import get_current_character
 from exceptions import ActionUnavailableError
 from main import app
-from models import Character, CharacterItem, Item, ItemType, Location
+from db.models import Character, CharacterItem, Item, ItemType, Location
 from services.shop import repair_items
 
 

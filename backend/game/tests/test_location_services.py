@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from database_case import DatabaseTestCase
 from database import get_session
 from main import app
-from models import Character, Image, Location, LocationConnection
+from db.models import Character, Image, Location, LocationConnection
 
 
 class LocationMovementTests(DatabaseTestCase):
@@ -14,8 +14,8 @@ class LocationMovementTests(DatabaseTestCase):
             slug="forest",
             name="Forest",
             description="A dark forest.",
-            image=Image(label="Forest", image="/media/forest.webp", ascii_art="^^"),
-            icon=Image(label="Forest icon", image="/media/tree.webp", ascii_art="T"),
+            image=Image(label="Forest", image="/media/forest.webp"),
+            icon=Image(label="Forest icon", image="/media/tree.webp"),
         )
         tower = Location(slug="tower", name="Tower")
         self.character = Character(nickname="Hero", location=village, coins=123)
@@ -34,21 +34,20 @@ class LocationMovementTests(DatabaseTestCase):
         self.addCleanup(self.client.close)
 
     def test_move_returns_destination_page_and_persists_location(self) -> None:
-        response = self.client.post(
-            "/location/forest",
-            params={"image_format": "ascii"},
-        )
+        response = self.client.post("/location/forest")
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(
             body["location"],
             {
                 "name": "Forest",
-                "icon": {"format": "ascii", "value": "T"},
+                "icon": {"format": "url", "value": "/media/tree.webp"},
             },
         )
         self.assertEqual(body["description"], "A dark forest.")
-        self.assertEqual(body["image"], {"format": "ascii", "value": "^^"})
+        self.assertEqual(
+            body["image"], {"format": "url", "value": "/media/forest.webp"}
+        )
         self.assertIsNone(body["sell_multiplier"])
         self.assertEqual(
             body["available_locations"],

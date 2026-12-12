@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from database_case import DatabaseTestCase
 from database import with_commit
-from models import Location
+from db.models import Location
 
 
 class ServiceTransactionTests(DatabaseTestCase):

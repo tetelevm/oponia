@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from database import get_session
 from main import app
-from models import Character, Enemy, Image, Item, Location
+from db.models import Character, Enemy, Image, Item, Location
 
 
 class GameApiTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class GameApiTests(unittest.TestCase):
             slug="village",
             name="Village",
             sell_multiplier=0,
-            image=Image(label="Village", image="/media/village.webp", ascii_art="^^"),
+            image=Image(label="Village", image="/media/village.webp"),
         )
         self.character = Character(
             id=uuid4(),
@@ -110,55 +110,40 @@ class GameApiTests(unittest.TestCase):
                 self.location.sell_multiplier = multiplier
                 self.assertEqual(self.client.get("/shop").status_code, status)
 
-    def test_location_images_support_url_ascii_and_missing_ascii(self) -> None:
+    def test_location_images_return_url_representations_or_null(self) -> None:
         self.location.icon = Image(
             label="Village icon",
             image="/media/village-icon.webp",
-            ascii_art="V",
         )
         self.session.execute.return_value.all.return_value = [
             (Location(slug="forest", name="Forest", icon=self.location.image), {}),
             (Location(slug="cave", name="Cave"), {}),
         ]
-        for image_format, value in (("url", "/media/village.webp"), ("ascii", "^^")):
-            with self.subTest(image_format=image_format):
-                response = self.client.get(
-                    "/location",
-                    params={"image_format": image_format},
-                )
-                self.assertEqual(response.status_code, 200)
-                body = response.json()
-                self.assertEqual(
-                    body["location"],
-                    {
-                        "name": "Village",
-                        "icon": {
-                            "format": image_format,
-                            "value": (
-                                "V"
-                                if image_format == "ascii"
-                                else "/media/village-icon.webp"
-                            ),
-                        },
-                    },
-                )
-                self.assertEqual(
-                    body["image"],
-                    {"format": image_format, "value": value},
-                )
-                self.assertEqual(
-                    body["available_locations"],
-                    [
-                        {"slug": "forest", "name": "Forest", "icon": body["image"]},
-                        {"slug": "cave", "name": "Cave", "icon": None},
-                    ],
-                )
-        self.location.image.ascii_art = None
-        self.location.icon.ascii_art = None
-        body = self.client.get("/location", params={"image_format": "ascii"}).json()
+        response = self.client.get("/location")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(
+            body["location"],
+            {
+                "name": "Village",
+                "icon": {"format": "url", "value": "/media/village-icon.webp"},
+            },
+        )
+        self.assertEqual(
+            body["image"], {"format": "url", "value": "/media/village.webp"}
+        )
+        self.assertEqual(
+            body["available_locations"],
+            [
+                {"slug": "forest", "name": "Forest", "icon": body["image"]},
+                {"slug": "cave", "name": "Cave", "icon": None},
+            ],
+        )
+        self.location.image = None
+        self.location.icon = None
+        body = self.client.get("/location").json()
         self.assertIsNone(body["image"])
         self.assertIsNone(body["location"]["icon"])
-        self.assertIsNone(body["available_locations"][0]["icon"])
 
     def test_missing_enemy_and_items(self) -> None:
         item_id = uuid4()

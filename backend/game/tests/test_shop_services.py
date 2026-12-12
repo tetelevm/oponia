@@ -1,6 +1,6 @@
 from database_case import DatabaseTestCase
 from exceptions import ActionUnavailableError
-from models import Character, Item, ItemLocation, ItemType, Location
+from db.models import Character, Item, ItemLocation, ItemType, Location
 from services.shop import get_shop_item, get_shop_items, get_shop_item_types
 
 

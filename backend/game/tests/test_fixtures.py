@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 import yaml
 
 from database_case import DatabaseTestCase
-from models import (
+from db.models import (
     Character,
     EnemyLocation,
     Image,

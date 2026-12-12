@@ -12,7 +12,7 @@ from conditions.common import (
     QuestItems,
     Rank,
 )
-from models import Character, Location
+from db.models import Character, Location
 
 
 class CharacterConditionTests(unittest.TestCase):

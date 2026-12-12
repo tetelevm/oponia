@@ -12,7 +12,7 @@ from database_case import DatabaseTestCase
 from dependencies import get_current_character
 from exceptions import ActionUnavailableError
 from main import app
-from models import Character, CharacterItem, Image, Item, ItemType, Location
+from db.models import Character, CharacterItem, Image, Item, ItemType, Location
 from services.characters import equip_inventory_item
 
 
@@ -44,7 +44,7 @@ class ItemEquipmentTests(DatabaseTestCase):
             type=item_type,
             description="An inventory item.",
             damage=7,
-            image=Image(label="Item", image="/media/item.webp", ascii_art="I"),
+            image=Image(label="Item", image="/media/item.webp"),
         )
         entry = CharacterItem(
             item=item,
@@ -79,9 +79,7 @@ class ItemEquipmentTests(DatabaseTestCase):
         item_id = entry.id
         for expected in (True, False):
             with self.subTest(equipped=expected):
-                response = self.client.post(
-                    f"/inventory/weapon/{item_id}?image_format=ascii",
-                )
+                response = self.client.post(f"/inventory/weapon/{item_id}")
                 self.assertEqual(response.status_code, 200, response.text)
                 data = response.json()
                 self.assertEqual(data["id"], str(item_id))
@@ -94,7 +92,9 @@ class ItemEquipmentTests(DatabaseTestCase):
                 self.assertEqual(data["max_quantity"], 1)
                 self.assertEqual(data["description"], "An inventory item.")
                 self.assertEqual(data["stats"]["damage"], 7)
-                self.assertEqual(data["image"], {"format": "ascii", "value": "I"})
+                self.assertEqual(
+                    data["image"], {"format": "url", "value": "/media/item.webp"}
+                )
                 self.assertEqual(data["character_summary"]["coins"], 100)
                 self.assertEqual(data["character_summary"]["platinum"], 10)
                 inventory = self.client.get("/inventory/weapon").json()
@@ -172,7 +172,8 @@ class ItemEquipmentTests(DatabaseTestCase):
         for item_type, limit in (
             (ItemType.WEAPON, 1),
             (ItemType.RING, 2),
-            (ItemType.POTION, 5),
+            (ItemType.POTION, 4),
+            (ItemType.SCROLL, 4),
         ):
             with self.subTest(item_type=item_type):
                 entries = [self.add_item(item_type) for _ in range(limit + 1)]
@@ -218,7 +219,8 @@ class ItemEquipmentTests(DatabaseTestCase):
         for item_type, same_item, limit in (
             (ItemType.WEAPON, False, 1),
             (ItemType.RING, False, 2),
-            (ItemType.POTION, False, 5),
+            (ItemType.POTION, False, 4),
+            (ItemType.SCROLL, False, 4),
             (ItemType.SHIELD, True, 1),
         ):
             with self.subTest(item_type=item_type, same_item=same_item):

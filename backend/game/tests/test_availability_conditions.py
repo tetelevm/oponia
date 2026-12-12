@@ -7,7 +7,7 @@ from database import get_session
 from database_case import DatabaseTestCase
 from dependencies import get_current_character
 from main import app
-from models import (
+from db.models import (
     Character,
     CharacterItem,
     CharacterQuestItem,

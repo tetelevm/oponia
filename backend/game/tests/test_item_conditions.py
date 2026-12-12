@@ -4,7 +4,7 @@ from unittest.mock import patch
 from conditions import check_conditions
 from conditions.common import Inventory, QuestItems
 from database_case import DatabaseTestCase
-from models import (
+from db.models import (
     Character,
     CharacterItem,
     CharacterQuestItem,
@@ -12,7 +12,7 @@ from models import (
     Location,
     QuestItem,
 )
-from models.game.item import ItemType
+from db.models.game.item import ItemType
 
 
 class ItemFilterTests(DatabaseTestCase):

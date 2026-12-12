@@ -1,6 +1,6 @@
 from database_case import DatabaseTestCase
 from exceptions import ActionUnavailableError
-from models import Character, Enemy, EnemyLocation, Location
+from db.models import Character, Enemy, EnemyLocation, Location
 from services.enemies import get_available_enemies, get_enemy
 
 

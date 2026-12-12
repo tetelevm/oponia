@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 from PIL import Image as PillowImage
 from sqlalchemy.orm import Session
 
-from models import Image
+from db.models import Image
 from services.images import MAX_FILE_BYTES, convert_image_to_webp, create_image
 
 

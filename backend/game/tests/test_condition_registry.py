@@ -3,7 +3,7 @@ import unittest
 from sqlalchemy.orm import Session
 
 from conditions import check_conditions
-from models import Character, Location
+from db.models import Character, Location
 
 
 class ConditionRegistryTests(unittest.TestCase):

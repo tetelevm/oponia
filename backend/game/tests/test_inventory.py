@@ -6,7 +6,7 @@ from database import get_session
 from database_case import DatabaseTestCase
 from dependencies import get_current_character
 from main import app
-from models import (
+from db.models import (
     Character,
     CharacterItem,
     CharacterQuestItem,
@@ -24,7 +24,7 @@ class InventoryTests(DatabaseTestCase):
         super().setUp()
         location = Location(slug="village", name="Village", sell_multiplier=0.5)
         self.character = Character(nickname="Hero", location=location, coins=100)
-        image = Image(label="Potion", image="/media/potion.webp", ascii_art="P")
+        image = Image(label="Potion", image="/media/potion.webp")
         self.item = Item(
             slug="potion",
             name="Potion",
@@ -61,27 +61,29 @@ class InventoryTests(DatabaseTestCase):
             self.client.get("/inventory").json()["item_counts"], {"potion": 2}
         )
         self.session.expunge_all()
-        response = self.client.get("/inventory/potion?image_format=ascii")
+        response = self.client.get("/inventory/potion")
         self.assertEqual(response.status_code, 200)
         entries = response.json()["items"]
         self.assertEqual(len(entries), 2)
         self.assertNotEqual(entries[0]["id"], entries[1]["id"])
         for entry in entries:
             self.assertEqual(set(entry), {"id", "name", "icon", "equipped"})
-            self.assertEqual(entry["icon"], {"format": "ascii", "value": "P"})
+            self.assertEqual(
+                entry["icon"], {"format": "url", "value": "/media/potion.webp"}
+            )
 
         item_id = entries[0]["id"]
         owned = self.session.get(CharacterItem, item_id)
         owned.quantity = 2
         owned.durability = 5
         self.session.commit()
-        detail = self.client.get(
-            f"/inventory/potion/{item_id}?image_format=ascii",
-        ).json()
+        detail = self.client.get(f"/inventory/potion/{item_id}").json()
         self.assertEqual(detail["id"], item_id)
         self.assertEqual(detail["description"], "Restore health.")
         self.assertEqual(detail["stats"]["health"], 0)
-        self.assertEqual(detail["image"], {"format": "ascii", "value": "P"})
+        self.assertEqual(
+            detail["image"], {"format": "url", "value": "/media/potion.webp"}
+        )
         self.assertEqual(detail["quantity"], 2)
         self.assertEqual(detail["max_quantity"], 4)
         self.assertEqual(detail["durability"], 5)

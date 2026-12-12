@@ -11,7 +11,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from admin import setup_admin
-from models import Image
+from db.models import Image
 from settings import Settings
 
 

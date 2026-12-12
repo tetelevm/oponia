@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 from uuid import uuid4
@@ -7,7 +8,7 @@ from fastapi.testclient import TestClient
 from database import get_session
 from database_case import DatabaseTestCase
 from main import app
-from models import Character, CharacterItem, Item, ItemType, Location
+from db.models import Character, CharacterItem, Item, ItemType, Location
 from services.stats import calculate_character_stats
 
 
@@ -85,7 +86,7 @@ class CharacterStatsTests(DatabaseTestCase):
         }
         for _ in range(2):
             stats = calculate_character_stats(self.session, self.character)
-            self.assertEqual(stats.model_dump(), expected)
+            self.assertEqual(asdict(stats), expected)
         self.assertEqual(self.character.health, 10)
         self.assertEqual(self.character.damage, 2)
         self.assertEqual(self.character.armor, 1)
@@ -152,7 +153,7 @@ class CharacterStatsTests(DatabaseTestCase):
             clock.now.return_value = now
             stats = calculate_character_stats(self.session, self.character)
         self.assertEqual(
-            stats.model_dump(),
+            asdict(stats),
             {
                 "health": 16,
                 "damage": 5,

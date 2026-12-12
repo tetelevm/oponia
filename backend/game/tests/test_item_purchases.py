@@ -6,13 +6,13 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from constants.inventory import ITEM_IN_INVENTORY_LIMIT
+from constants import ITEM_IN_INVENTORY_LIMIT
 from database import get_session
 from database_case import DatabaseTestCase
 from dependencies import get_current_character
 from exceptions import ActionUnavailableError
 from main import app
-from models import Character, CharacterItem, Item, ItemLocation, ItemType, Location
+from db.models import Character, CharacterItem, Item, ItemLocation, ItemType, Location
 from services.shop import buy_item
 
 

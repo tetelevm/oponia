@@ -1,7 +1,9 @@
 # Character stats
 
-`services.stats.calculate_character_stats` returns base character stats plus one
-contribution per active equipped inventory entry, excluding potions and scrolls.
+`services.stats.calculate_character_stats` returns a `CharacterStats` dataclass.
+The character route converts it to `api.schemas.components.StatsSchema`.
+Values include base character stats plus one contribution per active equipped
+inventory entry, excluding potions and scrolls.
 Active `enhancement` entries contribute regardless of equipment.
 Quantity does not multiply a contribution. Activity uses `queries.character_items`.
 

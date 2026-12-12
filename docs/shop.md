@@ -1,6 +1,7 @@
 # Shop and inventory
 
-Routes below are relative to `/api`; reads accept `image_format=url|ascii`.
+Routes below are relative to `/api`. Images and icons use
+`{"format": "url", "value": "/media/..."}` or null; only URL images are supported.
 Inventory entries must be owned, unexpired and have positive quantity.
 A shop requires a non-null `sell_multiplier`, including zero.
 
@@ -30,8 +31,9 @@ return updated character/location context.
 
 `POST /inventory/{item_type}/{item_id}` takes no body, toggles equipment and
 returns the card. The actual item type is used; the path type is not matched.
-Limits live in `backend/game/constants/inventory.py`; types absent from
-`EQUIPPED_ITEM_LIMITS` remain unchanged. Equipping keeps the first `limit - 1`
+Limits live in `backend/game/constants.py`; types absent from
+`EQUIPPED_ITEM_LIMITS` remain unchanged. At most four potion entries and four
+scroll entries can be equipped. Equipping keeps the first `limit - 1`
 active equipped entries of that type ordered by UUID and unequips the rest.
 The character must meet `Item.level`, and current durability must not be zero.
 Check eligibility before replacing equipment. Removal remains allowed after a
@@ -73,7 +75,7 @@ anything. An all-items repair with no damaged items succeeds for zero coins.
 
 ## Frontend
 
-Keep `frontend/src/constants/inventory.js` limits in sync with the backend.
+Keep `frontend/src/constants.js` limits in sync with the backend.
 Disable pending actions and respect equipment eligibility, `can_buy` and repair
 funds. Refresh balances after actions. Purchases retain the card; sales and single
 repairs reload their lists; repairing all returns to the shop and reloads its flag.

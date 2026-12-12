@@ -14,7 +14,7 @@ docker compose exec game python -m scripts.fixtures load v-test
 
 Rebuild after source changes; migrations are manual. The API selects the first
 character without authentication. See [fixtures](fixtures.md) and [shop](shop.md).
-Battles are not connected.
+Fights are not connected.
 
 Default URLs; ports are configured in `.env` and bind to `127.0.0.1`:
 

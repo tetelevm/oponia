@@ -13,7 +13,7 @@ from starlette.requests import Request
 from wtforms import DecimalField, FileField, Form, StringField, TextAreaField
 from wtforms.validators import DataRequired, Length, NumberRange, Optional
 
-from models import (
+from db.models import (
     Character,
     CharacterItem,
     CharacterQuestItem,

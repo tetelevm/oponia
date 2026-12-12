@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 from database import get_session
 from dependencies import get_current_character, get_current_location
 from exceptions import ActionUnavailableError
-from models import Character, Location
-from schemas.components import LocationSummarySchema
-from schemas.responses import BaseResponseSchema, CurrentLocationSchema
+from db.models import Character, Location
+from api.schemas.components import LocationSummarySchema
+from api.schemas.responses import BaseResponseSchema, CurrentLocationSchema
 from services import locations
 
 from .tools.context import get_page_context

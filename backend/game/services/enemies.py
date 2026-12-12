@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from conditions import check_conditions
 from exceptions import ActionUnavailableError
-from models import Character, Enemy, EnemyLocation
+from db.models import Character, Enemy, EnemyLocation
 from queries import location_enemies
 
 

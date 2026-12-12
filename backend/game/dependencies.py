@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from database import get_session
 from exceptions import ActionUnavailableError
-from models import Character, Location
+from db.models import Character, Location
 from services import characters, locations
 
 

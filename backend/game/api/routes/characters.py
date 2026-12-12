@@ -5,9 +5,9 @@ from sqlalchemy.orm import Session
 
 from database import get_session
 from dependencies import get_current_character
-from models import Character
-from schemas.components import EquippedItemSummarySchema
-from schemas.responses import BaseResponseSchema, CurrentCharacterSchema
+from db.models import Character
+from api.schemas.components import EquippedItemSummarySchema, StatsSchema
+from api.schemas.responses import BaseResponseSchema, CurrentCharacterSchema
 from services.characters import get_equipped_items
 from services.stats import calculate_character_stats
 
@@ -29,7 +29,7 @@ def read_current_character(
 ) -> CurrentCharacterSchema:
     return CurrentCharacterSchema(
         **context.model_dump(),
-        stats=calculate_character_stats(session, character),
+        stats=StatsSchema.model_validate(calculate_character_stats(session, character)),
         experience=character.experience,
         image=get_image_representation(character.image),
         equipped_items=[

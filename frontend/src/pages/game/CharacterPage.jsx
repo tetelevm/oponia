@@ -2,7 +2,7 @@ import { useOutletContext } from 'react-router';
 import CharacterEquipment from '../../components/CharacterEquipment.jsx';
 import Stats from '../../components/Stats.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
-import { LEVEL_EXPERIENCE } from '../../constants/game.js';
+import { LEVEL_EXPERIENCE } from '../../constants.js';
 import { getRankIcon } from '../../data/rankIcons.js';
 import characterImage from '../../assets/tests/character.webp';
 import characterIcon from '../../assets/icons/navigation/character.webp';

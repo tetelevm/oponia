@@ -3,9 +3,9 @@ from typing import Annotated
 from fastapi import Depends
 
 from dependencies import get_current_character, get_current_location
-from models import Character, Location
-from schemas.components import CharacterSummarySchema, LocationSchema
-from schemas.responses import BaseResponseSchema
+from db.models import Character, Location
+from api.schemas.components import CharacterSummarySchema, LocationSchema
+from api.schemas.responses import BaseResponseSchema
 
 from .images import get_image_representation
 

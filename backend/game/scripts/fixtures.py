@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 import yaml
 
 from database import get_engine
-from models import (
+from db.models import (
     Character,
     Enemy,
     EnemyLocation,

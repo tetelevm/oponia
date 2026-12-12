@@ -6,7 +6,7 @@ from uuid import UUID
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from models import Character, CharacterItem, CharacterQuestItem, Item, QuestItem
+from db.models import Character, CharacterItem, CharacterQuestItem, Item, QuestItem
 
 from . import basic
 from ._base import _DomainFilter, _PrimitiveFilter

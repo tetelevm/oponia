@@ -7,7 +7,7 @@ from PIL import Image as PillowImage
 from PIL import ImageOps, UnidentifiedImageError
 from sqlalchemy.orm import Session
 
-from models import Image
+from db.models import Image
 from settings import get_settings
 
 MAX_FILE_BYTES = 10 * 1024 * 1024

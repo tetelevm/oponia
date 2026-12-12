@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 from database import get_session
 from dependencies import get_current_character
 from exceptions import ActionUnavailableError
-from models import Character, CharacterItem, ItemType
-from schemas.components import EquipmentItemSummarySchema, StatsSchema
-from schemas.responses import (
+from db.models import Character, CharacterItem, ItemType
+from api.schemas.components import EquipmentItemSummarySchema, StatsSchema
+from api.schemas.responses import (
     BaseResponseSchema,
     InventoryItemResponseSchema,
     InventoryResponseSchema,

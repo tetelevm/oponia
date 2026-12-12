@@ -1,5 +1,5 @@
 import FightConsumableButton from './FightConsumableButton.jsx';
-import { EQUIPPED_CONSUMABLE_LIMIT } from '../../constants/inventory.js';
+import { EQUIPPED_CONSUMABLE_LIMIT } from '../../constants.js';
 
 export default function FightConsumableRow({ label, items, align = 'start' }) {
   return (

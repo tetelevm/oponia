@@ -1,4 +1,4 @@
-// Keep LEVEL_EXPERIENCE in sync with backend/game/constants/game.py.
+// Keep in sync with backend/game/constants.py.
 
 export const SELL_MULTIPLIER_PLATINUM = 0.2;
 
@@ -35,4 +35,20 @@ export const LEVEL_EXPERIENCE = {
   29: 143000,
   30: 155000,
   31: 175000,
+};
+
+export const EQUIPPED_CONSUMABLE_LIMIT = 4;
+
+export const ITEM_IN_INVENTORY_LIMIT = {
+  weapon: 5,
+  shield: 5,
+  helmet: 5,
+  armor: 5,
+  gloves: 5,
+  pants: 5,
+  boots: 5,
+  amulet: 10,
+  ring: 10,
+  potion: 15,
+  scroll: 15,
 };

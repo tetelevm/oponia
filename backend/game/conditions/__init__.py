@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from models import Character
+from db.models import Character
 
 from ._base import _DomainFilter
 from .common import Coins, Inventory, Level, Location, QuestItems, Rank

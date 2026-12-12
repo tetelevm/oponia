@@ -5,7 +5,7 @@ from fastapi import FastAPI
 
 from admin import setup_admin
 from database import get_engine
-from routes import router
+from api.routes import router
 from settings import get_settings
 
 

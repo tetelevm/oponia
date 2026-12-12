@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from pydantic import BaseModel
 
-from models import ItemType
+from db.models import ItemType
 
 from .components import (
     CharacterSummarySchema,

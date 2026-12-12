@@ -1,4 +1,4 @@
-import { LEVEL_EXPERIENCE } from '../constants/game.js';
+import { LEVEL_EXPERIENCE } from '../constants.js';
 
 export function getCharacterLevel(character) {
   if (character.experience == null) {

@@ -4,8 +4,8 @@ from uuid import UUID
 
 from sqlalchemy import Select
 
-from constants.game import RANK_FAME
-from models import CharacterItem, CharacterQuestItem, Item, QuestItem
+from constants import RANK_FAME
+from db.models import CharacterItem, CharacterQuestItem, Item, QuestItem
 from queries import character_items, character_quest_items
 
 from . import basic

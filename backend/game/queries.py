@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy import Select, select
 from sqlalchemy.orm import contains_eager
 
-from models import (
+from db.models import (
     Character,
     CharacterItem,
     CharacterQuestItem,

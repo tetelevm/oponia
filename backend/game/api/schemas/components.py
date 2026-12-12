@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
-from models import ItemType
+from db.models import ItemType
 
 
 class CharacterSummarySchema(BaseModel):

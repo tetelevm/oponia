@@ -8,7 +8,7 @@ import NotFoundPage from '../site/NotFoundPage.jsx';
 import equipmentIcon from '../../assets/icons/navigation/equipment.webp';
 import characterIcon from '../../assets/icons/navigation/character.webp';
 import equippedIcon from '../../assets/icons/stats/equipped.webp';
-import { ITEM_IN_INVENTORY_LIMIT } from '../../constants/inventory.js';
+import { ITEM_IN_INVENTORY_LIMIT } from '../../constants.js';
 import { equipmentTypes } from '../../data/itemTypes.js';
 import { getInventoryItems } from '../../utils/inventory.js';
 import '../../styles/equipment.css';

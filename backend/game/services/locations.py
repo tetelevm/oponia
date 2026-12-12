@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 from conditions import check_conditions
 from database import with_commit
 from exceptions import ActionUnavailableError
-from models import Character, Location, LocationConnection
+from db.models import Character, Location, LocationConnection
 from queries import connected_locations, locked_character
 
 

@@ -1,4 +1,6 @@
-# Keep in sync with frontend/src/constants/game.js
+from db.models.game.item import ItemType
+
+# Keep in sync with frontend/src/constants.js.
 
 SELL_MULTIPLIER_PLATINUM = 0.2
 
@@ -120,3 +122,96 @@ FAME_PER_LEVEL: dict[int, int] = {
 
 MIN_HEALTH = 5
 MIN_DAMAGE = 1
+
+
+# Keep inventory limits in sync with frontend/src/constants.js.
+ITEM_IN_INVENTORY_LIMIT: dict[ItemType, int] = {
+    ItemType.WEAPON: 5,
+    ItemType.SHIELD: 5,
+    ItemType.HELMET: 5,
+    ItemType.ARMOR: 5,
+    ItemType.GLOVES: 5,
+    ItemType.PANTS: 5,
+    ItemType.BOOTS: 5,
+    ItemType.AMULET: 10,
+    ItemType.RING: 10,
+    ItemType.POTION: 15,
+    ItemType.SCROLL: 15,
+}
+
+
+_EQUIPPED_CONSUMABLE_LIMIT = 4
+
+EQUIPPED_ITEM_LIMITS: dict[ItemType, int] = {
+    ItemType.WEAPON: 1,
+    ItemType.SHIELD: 1,
+    ItemType.HELMET: 1,
+    ItemType.ARMOR: 1,
+    ItemType.GLOVES: 1,
+    ItemType.PANTS: 1,
+    ItemType.BOOTS: 1,
+    ItemType.AMULET: 1,
+    ItemType.RING: 2,
+    ItemType.POTION: _EQUIPPED_CONSUMABLE_LIMIT,
+    ItemType.SCROLL: _EQUIPPED_CONSUMABLE_LIMIT,
+}
+
+
+# Exchange amounts per one source currency unit, by character level.
+GOLD_PER_PLATINUM: dict[int, int] = {
+    1: 5,
+    2: 5,
+    3: 5,
+    4: 5,
+    5: 5,
+    6: 5,
+    7: 5,
+    8: 5,
+    9: 5,
+    10: 5,
+    11: 5,
+    12: 5,
+    13: 5,
+    14: 5,
+    15: 5,
+    16: 5,
+    17: 5,
+    18: 5,
+    19: 5,
+    20: 5,
+    21: 5,
+    22: 5,
+    23: 5,
+    24: 5,
+    25: 5,
+    26: 5,
+}
+
+PLATINUM_PER_COUPON: dict[int, int] = {
+    1: 5,
+    2: 5,
+    3: 5,
+    4: 5,
+    5: 5,
+    6: 5,
+    7: 5,
+    8: 5,
+    9: 5,
+    10: 5,
+    11: 5,
+    12: 5,
+    13: 5,
+    14: 5,
+    15: 5,
+    16: 5,
+    17: 5,
+    18: 5,
+    19: 5,
+    20: 5,
+    21: 5,
+    22: 5,
+    23: 5,
+    24: 5,
+    25: 5,
+    26: 5,
+}

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, contains_eager, defaultload, joinedload
 
 from database import with_commit
 from exceptions import ActionUnavailableError
-from models import (
+from db.models import (
     Character,
     CharacterItem,
     CharacterQuestItem,
@@ -15,7 +15,7 @@ from models import (
     ItemType,
     QuestItem,
 )
-from constants.inventory import EQUIPPED_ITEM_LIMITS
+from constants import EQUIPPED_ITEM_LIMITS
 from queries import (
     locked_character,
     character_item,

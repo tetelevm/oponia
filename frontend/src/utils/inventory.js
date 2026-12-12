@@ -1,4 +1,4 @@
-import { SELL_MULTIPLIER_PLATINUM } from '../constants/game.js';
+import { SELL_MULTIPLIER_PLATINUM } from '../constants.js';
 import { equipmentTypes } from '../data/itemTypes.js';
 
 export function getInventoryItems(items) {

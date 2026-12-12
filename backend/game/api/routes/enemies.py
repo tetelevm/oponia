@@ -6,12 +6,12 @@ from sqlalchemy.orm import Session
 from database import get_session
 from dependencies import get_current_character
 from exceptions import ActionUnavailableError
-from models import Character
-from schemas.components import (
+from db.models import Character
+from api.schemas.components import (
     EnemySummarySchema,
     StatsSchema,
 )
-from schemas.responses import (
+from api.schemas.responses import (
     BaseResponseSchema,
     EnemiesResponseSchema,
     EnemyResponseSchema,

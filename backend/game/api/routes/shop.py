@@ -7,15 +7,15 @@ from sqlalchemy.orm import Session
 from database import get_session
 from dependencies import get_current_character, get_current_location
 from exceptions import ActionUnavailableError
-from models import Character, ItemType, Location
-from schemas.components import (
+from db.models import Character, ItemType, Location
+from api.schemas.components import (
     ItemSummarySchema,
     RepairItemSummarySchema,
     SellItemSummarySchema,
     StatsSchema,
 )
-from schemas.requests import BuyItemRequestSchema
-from schemas.responses import (
+from api.schemas.requests import BuyItemRequestSchema
+from api.schemas.responses import (
     BaseResponseSchema,
     ItemResponseSchema,
     RepairItemResponseSchema,

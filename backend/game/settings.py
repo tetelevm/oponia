@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_ROOT = Path(__file__).resolve().parent
@@ -21,6 +21,19 @@ class Settings(BaseSettings):
     postgres_db: str
     postgres_user: str
     postgres_password: SecretStr
+
+    redis_url: str = "redis://localhost:6379/0"
+
+    rabbitmq_host: str = "localhost"
+    rabbitmq_port: int = Field(default=5672, ge=1, le=65535)
+    rabbitmq_user: str = Field(
+        default="",
+        validation_alias=AliasChoices("rabbitmq_user", "RABBITMQ_DEFAULT_USER"),
+    )
+    rabbitmq_password: SecretStr = Field(
+        default=SecretStr(""),
+        validation_alias=AliasChoices("rabbitmq_password", "RABBITMQ_DEFAULT_PASS"),
+    )
 
     media_root: Path = REPO_ROOT / "media"
 
